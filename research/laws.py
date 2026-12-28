@@ -67,7 +67,7 @@ def irr(x, mths):
     lo = np.full(len(x), lo); hi = np.full(len(x), hi)
     for _ in range(60): m = (lo + hi) / 2; f = np.where(np.abs(m) < 1e-9, 1.0, ((1 + m) ** mths - 1) / (np.where(np.abs(m) < 1e-9, 1, m) * mths)); lo = np.where(f < x, m, lo); hi = np.where(f < x, hi, m)
     return ((1 + (lo + hi) / 2) ** 12 - 1) * 100
-G = {"指数": (1, dict(mode=0, w=1)), "TQQQ100%": (3, dict(mode=0, w=1)), "半々・売らない(入金で調整)": (3, dict(mode=0, dir=1)), "半々・年1回": (3, cal(252)), "半々・年1回＋入金で調整": (3, cal(252, dir=1)), "半々・毎月": (3, cal(21)), "アプリ±5": (3, dict(mode=3)), "アプリ±15": (3, dict(mode=3, band=.15)), "アプリ±15＋入金で調整": (3, dict(mode=3, band=.15, dir=1)), "TQQQ33・年1回＋入金で調整": (3, cal(252, w=1 / 3, dir=1)), "TQQQ70・年1回＋入金で調整": (3, cal(252, w=.7, dir=1))}
+G = {"指数": (1, dict(mode=0, w=1)), "TQQQ100%": (3, dict(mode=0, w=1)), "半々・売らない(入金で調整)": (3, dict(mode=0, dir=1)), "半々・年1回": (3, cal(252)), "半々・年1回＋入金で調整": (3, cal(252, dir=1)), "半々・毎月": (3, cal(21)), "アプリ±5": (3, dict(mode=3)), "アプリ±15": (3, dict(mode=3, band=.15)), "アプリ±15＋入金で調整": (3, dict(mode=3, band=.15, dir=1)), "今のアプリ": (3, dict(mode=3, band=.15, dir=3)), "TQQQ33・年1回＋入金で調整": (3, cal(252, w=1 / 3, dir=1)), "TQQQ70・年1回＋入金で調整": (3, cal(252, w=.7, dir=1))}
 X["dca"] = {}
 for y in (5, 10, 20, 30):
     s_ = N.month_starts(); s_ = s_[s_ + y * Q <= len(N.days)]; X["dca"][y] = {"n": len(s_)}; base = None
@@ -78,6 +78,6 @@ for y in (5, 10, 20, 30):
 print("\n## H 積立の日経 1989年末〜, 並べ替え積立"); m = MK["N225"]; a = int(np.searchsorted(m.days, 19891229)); X["dcaN"] = {}
 for k, (lev, c) in G.items(): o = m.run([a], len(m.days) - a, lev, cash0=615, contrib=615, **c)[0]; X["dcaN"][k] = r2(o["net"] / o["paid"]); 
 print(X["dcaN"])
-o = boot2(N, 126, G, n=1500, kw=dict(cash0=615, contrib=615)); X["dcaB"] = {k: dict(mult=r2(np.median(v["net"] / v["paid"])), p10=r2(np.percentile(v["net"] / v["paid"], 10)), loss=r2(np.mean(v["net"] < v["paid"]) * 100), win=r2(np.mean(v["net"] > o["指数"]["net"]) * 100)) for k, v in o.items() if not k.startswith("アプリ")}; [print(k, v) for k, v in X["dcaB"].items()]
-o = boot2(N, 126, G, n=1500, sh=(mu - math.log(1.08)) / 252, kw=dict(cash0=615, contrib=615)); X["dcaB8"] = {k: dict(mult=r2(np.median(v["net"] / v["paid"])), p10=r2(np.percentile(v["net"] / v["paid"], 10)), loss=r2(np.mean(v["net"] < v["paid"]) * 100), win=r2(np.mean(v["net"] > o["指数"]["net"]) * 100)) for k, v in o.items() if not k.startswith("アプリ")}; print("伸び8%"); [print(k, v) for k, v in X["dcaB8"].items()]
+o = boot2(N, 126, G, n=1500, kw=dict(cash0=615, contrib=615)); X["dcaB"] = {k: dict(mult=r2(np.median(v["net"] / v["paid"])), p10=r2(np.percentile(v["net"] / v["paid"], 10)), loss=r2(np.mean(v["net"] < v["paid"]) * 100), win=r2(np.mean(v["net"] > o["指数"]["net"]) * 100)) for k, v in o.items() if "アプリ" not in k}; [print(k, v) for k, v in X["dcaB"].items()]
+o = boot2(N, 126, G, n=1500, sh=(mu - math.log(1.08)) / 252, kw=dict(cash0=615, contrib=615)); X["dcaB8"] = {k: dict(mult=r2(np.median(v["net"] / v["paid"])), p10=r2(np.percentile(v["net"] / v["paid"], 10)), loss=r2(np.mean(v["net"] < v["paid"]) * 100), win=r2(np.mean(v["net"] > o["指数"]["net"]) * 100)) for k, v in o.items() if "アプリ" not in k}; print("伸び8%"); [print(k, v) for k, v in X["dcaB8"].items()]
 if __name__ == "__main__": json.dump(X, open(H / "laws.json", "w"), ensure_ascii=False, separators=(",", ":"))

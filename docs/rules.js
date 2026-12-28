@@ -1,7 +1,7 @@
 // engine/rules.py と同じ判断。変更するときは両方を直し、tests/test_parity.py を通す。
 (function (g) {
   const DEFAULTS = {
-    kinko_target: 0.5, kinko_band: 0.05,
+    kinko_target: 0.5, kinko_band: 0.15,
     core_targets: { TQQQ: 0.60, GLDM: 0.30, EDV: 0.10 },
     coef: { TQQQ: 0.075, GLDM: 0.018, EDV: 0.004 },
   };
@@ -24,11 +24,12 @@
       if (mkt.macdBlocked) return { ...r, action: 'wait', why: '月足MACDで停止中（' + mkt.macdReason + '）' };
       return { ...r, action: 'buy', why: '下落で比率が崩れ、買いの条件がそろった', order: mk('buy', Math.floor(gap / p), '買いリバランス', 'dip') };
     }
-    return { ...r, action: 'none', why: '50:50の範囲内。何もしない' };
+    return { ...r, action: 'none', why: '許容範囲（35〜65%）の中。何もしない' };
   }
 
   // 入金の配り方。入金後の全体で目標比率に届く分だけ買い、残りは待機金。目標を飛び越えない
-  function deposit(acc, price, dep, cfg = DEFAULTS) {
+  function deposit(acc, price, dep, blocked, cfg = DEFAULTS) {
+    if (blocked) return null;   // 月足MACDが買い停止の間は全額を待機金へ
     const pos = price * acc.qty, need = cfg.kinko_target * (pos + acc.cash) - pos;
     const n = Math.floor(Math.max(0, Math.min(need, dep, acc.cash)) / price);
     return n ? o('buy', acc.sym, n, price, '入金で比率をそろえる', 'deposit') : null;

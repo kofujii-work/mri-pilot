@@ -6,7 +6,7 @@ import math
 
 DEFAULTS = {
     "kinko_target": 0.5,      # 原典: 50:50
-    "kinko_band": 0.05,       # 原典に数字なし。±5ポイントずれるまで動かない
+    "kinko_band": 0.15,       # 原典に数字なし。検証で±15に決めた（research/）
     "core_targets": {"TQQQ": 0.60, "GLDM": 0.30, "EDV": 0.10},   # 原典: 2026年4月時点
     "coef": {"TQQQ": 0.075, "GLDM": 0.018, "EDV": 0.004},        # 投稿例の中ほど(添付資料による)
 }
@@ -52,14 +52,17 @@ def kinko(acc, mkt, cfg=DEFAULTS):
         n = math.floor(gap / p)
         return {**r, "action": "buy", "why": "下落で比率が崩れ、買いの条件がそろった",
                 "order": _o("buy", acc["sym"], n, p, "買いリバランス", "dip") if n else None}
-    return {**r, "action": "none", "why": "50:50の範囲内。何もしない"}
+    return {**r, "action": "none", "why": "許容範囲（35〜65%）の中。何もしない"}
 
 
-def deposit(acc, price, dep, cfg=DEFAULTS):
+def deposit(acc, price, dep, blocked, cfg=DEFAULTS):
     """入金の配り方。acc["cash"] は入金を足した後の額。
 
     入金後の全体で目標比率に届く分だけETFを買い、残りは待機金に置く。売らないので、比率が目標を飛び越えることはない。
+    月足MACDが買い停止(blocked)の間は、全額を待機金に置く。
     """
+    if blocked:
+        return None
     pos = price * acc["qty"]
     need = cfg["kinko_target"] * (pos + acc["cash"]) - pos
     n = math.floor(max(0.0, min(need, dep, acc["cash"])) / price)

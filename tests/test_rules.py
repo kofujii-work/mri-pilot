@@ -41,9 +41,9 @@ MK = {"price": 50, "month": 202612, "event": False, "macdBlocked": False, "macdR
 
 
 @pytest.mark.parametrize("acc,mkt,act", [
-    ({}, {}, "none"), ({}, {"price": 80}, "sell"), ({"avg": 90}, {"price": 80}, "wait"),
-    ({}, {"price": 35}, "buy"), ({}, {"price": 35, "macdBlocked": True}, "wait"), ({"boughtMonth": 202612}, {"price": 35}, "wait"),
-    ({"avg": 30}, {"price": 35}, "wait"), ({"avg": 30, "boughtMonth": 202612}, {"price": 35, "macdBlocked": True, "event": True}, "event")])
+    ({}, {}, "none"), ({}, {"price": 80}, "none"), ({}, {"price": 100}, "sell"), ({"avg": 110}, {"price": 100}, "wait"), ({}, {"price": 35}, "none"),
+    ({}, {"price": 25}, "buy"), ({}, {"price": 25, "macdBlocked": True}, "wait"), ({"boughtMonth": 202612}, {"price": 25}, "wait"),
+    ({"avg": 20}, {"price": 25}, "wait"), ({"avg": 20, "boughtMonth": 202612}, {"price": 25, "macdBlocked": True, "event": True}, "event")])
 def test_kinko(acc, mkt, act):
     a, m = {**BASE, **acc}, {**MK, **mkt}
     r = rules.kinko(a, m)
@@ -62,7 +62,7 @@ def test_strength_and_merge():
 
 
 class Fake:
-    def __init__(self, price=35.0, **a):
+    def __init__(self, price=25.0, **a):
         self.p, self.a, self.placed, self.open, self.boom = price, {"sym": "TQQQ", "qty": 100, "avg": 50.0, "cash": 5000.0, **a}, [], 0, False
     def account(self, s): return dict(self.a)
     def price(self, s): return self.p
@@ -75,7 +75,7 @@ class Fake:
 
 def mk(tmp_path, b=None, age=0, today=date.today(), **c):
     d = int(f"{today - timedelta(days=age):%Y%m%d}")
-    m = {"asOf": d, "vix": {"date": d, "event": c.pop("event", False), "events": [[20250407, None]]}, "px": {"TQQQ": {"price": 35.0}}, "macd": {"TQQQ": {"blocked": False, "reason": ""}}}
+    m = {"asOf": d, "vix": {"date": d, "event": c.pop("event", False), "events": [[20250407, None]]}, "px": {"TQQQ": {"price": 25.0}}, "macd": {"TQQQ": {"blocked": False, "reason": ""}}}
     return Runner({**CFG, **c}, b or Fake(), Ledger(tmp_path / "l"), tmp_path / "STOP", m, today)
 
 
@@ -84,7 +84,7 @@ def test_runner_flow(tmp_path, monkeypatch):
     res, i = r.propose()
     assert res["order"]["amount"] <= 1000 and not r.b.placed          # 提案だけでは発注しない
     r.approve(i)
-    assert len(r.b.placed) == 1 and r.b.placed[0][1] == round(35 * 1.003, 2)
+    assert len(r.b.placed) == 1 and r.b.placed[0][1] == round(25 * 1.003, 2)
     with pytest.raises(Refuse): r.approve(i)                          # 二重発注なし
     assert r.propose()[1] is None                                      # 同じ月の2回目は出ない
 
@@ -116,12 +116,12 @@ def test_deposit_never_overshoots():
     R, cases = random.Random(3), []
     for _ in range(2000):
         p, dep = round(R.uniform(5, 200), 2), round(R.uniform(50, 5000), 2)
-        cases.append([{"sym": "TQQQ", "qty": R.randint(1, 400), "cash": round(R.uniform(0, 30000) + dep, 2)}, p, dep])
+        cases.append([{"sym": "TQQQ", "qty": R.randint(1, 400), "cash": round(R.uniform(0, 30000) + dep, 2)}, p, dep, False])
     js = "const R=require('./docs/rules.js');let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.stringify(JSON.parse(s).map(c=>R.deposit(...c)))))"
     out = json.loads(subprocess.run(["node", "-e", js], input=json.dumps(cases), capture_output=True, text=True, cwd=ROOT, check=True).stdout)
     kinds = set()
-    for (a, p, dep), j in zip(cases, out):
-        o = rules.deposit(a, p, dep)
+    for (a, p, dep, _), j in zip(cases, out):
+        o = rules.deposit(a, p, dep, False)
         assert (o or {}).get("qty") == (j or {}).get("qty")
         n, tot = (o["qty"] if o else 0), a["qty"] * p + a["cash"]
         w0, w1 = a["qty"] * p / (tot - dep), (a["qty"] + n) * p / tot
@@ -131,5 +131,6 @@ def test_deposit_never_overshoots():
         assert n == 0 or w1 <= .5 + 1e-9
         kinds.add("cash" if n == 0 else "all" if dep - n * p < p else "split")
     assert kinds == {"cash", "all", "split"}
-    f = lambda q, c: (rules.deposit({"sym": "T", "qty": q, "cash": c + 600}, 10, 600) or {"qty": 0})["qty"] * 10
+    f = lambda q, c: (rules.deposit({"sym": "T", "qty": q, "cash": c + 600}, 10, 600, False) or {"qty": 0})["qty"] * 10
     assert (f(490, 5000), f(400, 6000), f(600, 4000)) == (350, 600, 0)
+    assert rules.deposit({"sym": "T", "qty": 400, "cash": 6600}, 10, 600, True) is None     # MACD停止中は待機金へ

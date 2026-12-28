@@ -60,7 +60,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;
 <section id="test" hidden>
 <style>.bt{margin:14px 0 30px}.bt td b{font-size:16px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.key i{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:6px}</style>
 <h1 style="padding-top:22px;font-size:32px">下落は浅くなる。ただしITバブル崩壊では9割減</h1><p><a class="btn on" href="research.html" style="width:100%">詳しい検証を見る（税込み・全開始月・他の市場）</a></p><div id="bts"></div>
-<p class="s">片道0.5%のコストを含み、税は含みません。2000年からの分は、ナスダック100の日々の値動きを3倍し、経費と借入コストを引いた推計です。ナスダック100は配当を含みません。イベントの買いは開始日の終値で1回だけ行う前提です。過去の結果で、将来を示すものではありません。</p>
+<p class="s">手数料と税を含めた、今の設定（±15）での手取りです。2000年からの分は、ナスダック100の日々の値動きを3倍し、経費と借入コストを引いた推計です。イベントの買いは、始まりを確認した翌営業日に1回だけ行う前提です。過去の結果で、将来を示すものではありません。</p>
 </section>
 <section id="rules" hidden>
 <style>#rl div{padding:12px 0;border-bottom:1px solid var(--line)}#rl span{font-size:13px;font-weight:700;border:1px solid var(--ink);padding:1px 6px;margin-right:8px;white-space:nowrap}#rl span.x{background:var(--redbg);border-color:var(--redbg);color:#fff}</style>
@@ -110,7 +110,7 @@ function judge(){
   const p=price(k.sym);
   if(!p)kr={action:'wait',why:k.sym+'の価格を「資産」で入力してください',weight:0,order:null};
   else if(k.qty>0&&!(k.avg>0))kr={action:'wait',why:'平均取得単価を「資産」で入力してください',weight:0,order:null};
-  const dp=p&&k.dep>0&&k.qty>0?Rules.deposit(k,p,k.dep):null;
+  const dp=p&&k.dep>0&&k.qty>0?Rules.deposit(k,p,k.dep,!g||g.blocked):null;
   if(kr);else if(dp)kr={action:'buy',why:'入金で比率をそろえる',weight:0,order:dp};
   else kr=Rules.kinko({sym:k.sym,qty:k.qty,avg:k.avg,cash:k.cash,boughtMonth:k.bought},{price:p,month:mon,event:!!es&&k.event!==es,macdBlocked:g?g.blocked:true,macdReason:g?g.reason:'データなし'});
   const sp=pendSplit();if(sp.length)return{kr:{action:'wait',why:'株式分割を記録するまで判断を止めています',order:null},cr:{action:'wait',why:'株式分割を記録するまで判断を止めています',orders:[]},out:[]};
@@ -181,8 +181,9 @@ function manual(){
     else if(evStart()&&buy)A.event=evStart();else{if(A.done!==calMonth()){A.done=calMonth();A.doneSyms=[]}A.doneSyms.push(s)}
     msg=`${s} ${q}株を${usd(p,2)}で${buy?'買い':'売り'}`;amt=q*p}
   else if(t==='split'){if(!(q>0)||q===1)return say('2分割なら2、10株が1株になる併合なら0.1と入れてください');const n=A[qk]*q;if(!A[qk])return say('この銘柄を保有していません');if(a==='k')A.avg=Math.round(A.avg/q*1e4)/1e4;A[qk]=Math.floor(n+1e-9);const x=pendSplitAny(s);if(x&&![['k',S.k.sym===s&&S.k.qty>0],['c',S.c[s]>0]].some(([b,h])=>h&&b!==a&&!S.log.some(l=>l.sk===x+b))){S.sd.push(x);sd=x}msg=`${s}の分割（1株→${q}株）`;amt=0;var sk=x&&x+a}
-  else{if(!p)return say('金額を入れてください');if(t==='out'&&p>A.cash)return say('待機金より大きい金額です');A.cash=r2(A.cash+(t==='out'?-p:p));if(t!=='div'&&A.C!=null)A.C+=t==='out'?-p:p;if(t==='in'&&a==='k'&&A.qty>0){A.dep+=p;const pr=price(A.sym);if(pr&&!Rules.deposit(A,pr,A.dep))A.dep=0}msg={in:'入金',out:'出金',div:'分配金・利息'}[t]+`（${AN[a]}）`;amt=p}
-  if(t==='buy'||t==='sell')delete S.p[s];rec();note(msg,amt,prev);if(sd)S.log.at(-1).sd=sd;if(sk)S.log.at(-1).sk=sk;save();fill();draw();$('r_q').value=$('r_p').value='';say('記録しました: '+msg+(t==='in'&&a==='k'?(A.dep>0||!A.qty?`。${A.sym}を買う注文票が「今日」に出ます。`:'。比率が50%以上なので、全額を待機金に置きます。'):''))}
+  else{if(!p)return say('金額を入れてください');if(t==='out'&&p>A.cash)return say('待機金より大きい金額です');A.cash=r2(A.cash+(t==='out'?-p:p));if(t!=='div'&&A.C!=null)A.C+=t==='out'?-p:p;if(t==='in'&&a==='k'&&A.qty>0){A.dep+=p;const pr=price(A.sym);if(pr&&!Rules.deposit(A,pr,A.dep,mb()))A.dep=0}msg={in:'入金',out:'出金',div:'分配金・利息'}[t]+`（${AN[a]}）`;amt=p}
+  if(t==='buy'||t==='sell')delete S.p[s];rec();note(msg,amt,prev);if(sd)S.log.at(-1).sd=sd;if(sk)S.log.at(-1).sk=sk;save();fill();draw();$('r_q').value=$('r_p').value='';say('記録しました: '+msg+(t==='in'&&a==='k'?(A.dep>0||!A.qty?`。${A.sym}を買う注文票が「今日」に出ます。`:mb()?'。月足MACDが買い停止中なので、全額を待機金に置きます。':'。比率が50%以上なので、全額を待機金に置きます。'):''))}
+const mb=()=>{const g=M.macd[S.k.sym];return !g||g.blocked};
 const pendSplitAny=s=>{const x=pendSplit().find(z=>z[0]===s);return x?x[0]+x[1]:null};
 function pl(){
   $('plA').innerHTML=[['a','合計'],['k','待機金均衡法'],['c','長期']].map(([v,t])=>`<button data-a="${v}" class="${v===plA?'on':''}">${t}</button>`).join('');$('plU').innerHTML=[['d','ドル'],['p','％']].map(([v,t])=>`<button data-u="${v}" class="${v===plU?'on':''}">${t}</button>`).join('');
@@ -211,7 +212,7 @@ function tests(){
     for(let e=Math.ceil(lo);e<=hi;e++){const y=Y(10**e);s+=`<line x1="0" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${W}" y="${y+4}" text-anchor="end" font-size="13" fill="var(--sub)">${10**e>=1?10**e:(10**e).toFixed(-e)}</text>`}
     s+=['hold','ndx','rebal','kinko'].map(k=>{const r=b.runs.find(r=>r.k===k);return`<path d="M${r.curve.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="${CO[k]}" stroke-width="${k==='kinko'?3:1.6}"/>`}).join('')+`<text x="0" y="${H-4}" font-size="13" fill="var(--sub)">${dt(b.runs[0].curve[0][0])}</text><text x="${W-R}" y="${H-4}" text-anchor="end" font-size="13" fill="var(--sub)">${dt(b.end)}</text>`;el.innerHTML=s});
 }
-$('rl').innerHTML=[['原典','対象資産と待機金を50:50に保つ'],['変更','入金は、入金後に50%へ届く分だけ対象資産を買い、残りは待機金に置く。原典は「半分をすぐ対象資産へ」'],['原典','上がったら50:50まで売る。ただし平均取得単価を上回っているときだけ'],['原典','下がったら50:50まで買う。平均取得単価を下回り、月1回まで、月足MACDが止めていないときだけ'],['原典','VIXイベント中は平均取得単価を無視して50:50まで買う'],['原典','長期の目標はTQQQ 60%、GLDM 30%、EDV 10%。割高なら超過分の1/4、1/2、全部を売る（+1σ、+2σ、+3σ）'],['添付のみ','買い強度は「50%を引いて2倍し、3乗」。係数はTQQQ 0.075、GLDM 0.018、EDV 0.004。Xの元投稿は確認できていません'],['補った','50:50から5ポイント以上ずれるまで動かない。原典に数字がないため'],['補った','MACDは前月までの確定値で判定。陰ヒストグラムが拡大中なら停止、縮小で再開。陽ならMACD線が下がった月は停止'],['補った','長期の目標比率は、待機金を含む全体に対する割合として計算'],['未実装','VIXイベントの「底」の判定。原典の有料部分にあるため']].map(([a,b])=>`<div><span class="${a==='原典'?'':'x'}">${a}</span>${b}</div>`).join('');
+$('rl').innerHTML=[['原典','対象資産と待機金を50:50に保つ'],['変更','入金は、入金後に50%へ届く分だけ対象資産を買い、残りは待機金に置く。月足MACDが停止中なら全額を待機金へ。原典は「半分をすぐ対象資産へ」'],['原典','上がったら50:50まで売る。ただし平均取得単価を上回っているときだけ'],['原典','下がったら50:50まで買う。平均取得単価を下回り、月1回まで、月足MACDが止めていないときだけ'],['原典','VIXイベント中は平均取得単価を無視して50:50まで買う'],['原典','長期の目標はTQQQ 60%、GLDM 30%、EDV 10%。割高なら超過分の1/4、1/2、全部を売る（+1σ、+2σ、+3σ）'],['添付のみ','買い強度は「50%を引いて2倍し、3乗」。係数はTQQQ 0.075、GLDM 0.018、EDV 0.004。Xの元投稿は確認できていません'],['補った','50:50から15ポイントを超えてずれるまで動かない（35%未満か65%超）。原典に数字がないため、検証で決めた'],['補った','MACDは前月までの確定値で判定。陰ヒストグラムが拡大中なら停止、縮小で再開。陽ならMACD線が下がった月は停止'],['補った','長期の目標比率は、待機金を含む全体に対する割合として計算'],['未実装','VIXイベントの「底」の判定。原典の有料部分にあるため']].map(([a,b])=>`<div><span class="${a==='原典'?'':'x'}">${a}</span>${b}</div>`).join('');
 const views=['today','assets','chart','test','rules'];
 function go(){const h=views.includes(location.hash.slice(1))?location.hash.slice(1):'today';views.forEach(v=>$(v).hidden=v!==h);document.querySelectorAll('nav a').forEach(a=>{const o=a.hash==='#'+h;a.classList.toggle('on',o);o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});scrollTo(0,0);if(h==='chart')chart();if(h==='test')tests();if(h==='assets'&&M)pl()}
 addEventListener('hashchange',go);const ro=new ResizeObserver(()=>{if(!$('assets').hidden&&M)pl();if(!$('chart').hidden)chart();if(!$('test').hidden)tests()});ro.observe(document.querySelector('main').parentNode);
