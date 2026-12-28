@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>黒鳥の備え</title>
+<meta name="claude:search" content="A Japanese phone app for running a rule-based VIX and MRI investing method. It shows today's verdict, order tickets to enter by hand, holdings, an MRI chart and a backtest. White, black and signal red, set like a timetable. Also known as a trading signal dashboard or rebalancing tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f4f4f4);--sub:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#d9d9d9,#333);--soft:light-dark(#f3f3f3,#1b1b1b);--red:light-dark(#e4002b,#ff4d66);--redbg:#d10027}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,"Hiragino Sans","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:auto;padding:0 max(16px,env(safe-area-inset-left))}
+h1,h2,h3{line-height:1.2;margin:0;font-weight:800;text-wrap:balance}h1{font-size:clamp(34px,10vw,52px)}h2{font-size:21px;border-top:4px solid var(--ink);padding-top:10px;margin:38px 0 12px}h3{font-size:17px}
+p{margin:6px 0}small,.s{font-size:13px;color:var(--sub);line-height:1.5}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.on,.btn.on{background:var(--ink);color:var(--bg)}
+input,select,textarea{font:inherit;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--sub);background:var(--bg);color:var(--ink);border-radius:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--sub)}label input,label select{color:var(--ink);font-size:16px;margin-top:2px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+section[hidden],[hidden]{display:none!important}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--sub);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<section id="today">
+<style>
+#head{padding:22px 0 18px}#head .s{margin-bottom:6px}#warn{background:var(--redbg);color:#fff;padding:10px 14px;font-size:14px;margin-top:12px}
+.mri{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:end;border-top:4px solid var(--ink);padding-top:10px}.mri b{font-size:clamp(72px,24vw,132px);line-height:.86;font-weight:800;font-stretch:112%;letter-spacing:-.03em}
+.scale{grid-column:1/-1;position:relative;height:46px;margin-top:10px}.scale i{position:absolute;top:8px;height:12px;background:var(--line);left:0;right:0}.scale i.b{right:auto;width:8%;background:var(--ink)}.scale i.r{left:80%;background:var(--red)}.scale u{position:absolute;top:0;width:4px;height:28px;background:var(--ink);outline:2px solid var(--bg);transform:translateX(-2px)}.scale span{position:absolute;top:26px;font-size:13px;color:var(--sub);white-space:nowrap}
+.bar{display:grid;grid-template-columns:7.5em 1fr 3em;gap:10px;align-items:center;font-size:14px;padding:5px 0}.bar div{height:10px;background:var(--soft);position:relative}.bar div i{position:absolute;inset:0 auto 0 0;background:var(--ink)}.bar em{font-style:normal;text-align:right;font-weight:700}
+.tk{border:2px solid var(--ink);padding:14px;margin:12px 0}.tk.sell{border-color:var(--red)}.tk .big{font-size:27px;font-weight:800;line-height:1.25}.tk .row{margin-bottom:0}.acct{padding:12px 0;border-bottom:1px solid var(--line)}.acct .v{font-size:22px;font-weight:800;line-height:1.35}
+</style>
+<div id="head"><div class="s" id="asof">読み込み中</div><h1 id="verdict">&nbsp;</h1><p id="vwhy"></p><div id="warn" hidden></div></div>
+<div class="mri"><b id="mri">–</b><div><h3>MRI</h3><span class="s" id="mriw"></span></div><div class="scale"><i></i><i class="b"></i><i class="r"></i><u id="mk"></u><span style="left:0">8以下 買い場</span><span style="right:0">80以上 警戒</span></div></div>
+<div id="parts"></div>
+<h2>やること</h2><div id="tickets"></div>
+<h2>買いの条件</h2><div id="conds"></div>
+</section>
+<section id="assets" hidden>
+<style>.tot{font-size:clamp(38px,12vw,60px);font-weight:800;line-height:1;margin:8px 0}.stack2{display:flex;height:34px;margin:12px 0 6px}.stack2 i{font-style:normal;font-size:13px;font-weight:700;display:flex;align-items:center;padding-left:6px;overflow:hidden;white-space:nowrap}.stack2 .a{background:var(--ink);color:var(--bg)}.stack2 .b{background:var(--redbg);color:#fff}.stack2 .c{background:light-dark(#9a9a9a,#777);color:#000}.stack2 .d{background:var(--line);color:var(--ink)}details{border-bottom:1px solid var(--line);padding:4px 0}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}</style>
+<div style="padding-top:22px"><span class="s">2口座の合計</span><div class="tot" id="tot">$0</div><span class="s" id="totj"></span></div>
+<h2>待機金均衡法の口座</h2><div id="kbar"></div>
+<div class="g2"><label>対象<select id="k_sym"><option>TQQQ</option><option>SOXL</option></select></label><label>待機金（USD）<input id="k_cash" inputmode="decimal"></label><label>株数<input id="k_qty" inputmode="numeric"></label><label>平均取得単価（USD）<input id="k_avg" inputmode="decimal"></label></div>
+<div class="g2" style="margin-top:12px;align-items:end"><label>入金する額（USD）<input id="dep" inputmode="decimal"></label><button id="depb">入金を記録</button></div><small>入金の半分を対象資産に入れる注文票が「今日」に出ます。</small>
+<h2>長期ポートフォリオ</h2><div id="cbar"></div>
+<div class="g2"><label>待機金（USD）<input id="c_cash" inputmode="decimal"></label><label>TQQQ 株数<input id="c_TQQQ" inputmode="numeric"></label><label>GLDM 株数<input id="c_GLDM" inputmode="numeric"></label><label>EDV 株数<input id="c_EDV" inputmode="numeric"></label></div>
+<h2>価格と為替</h2><p class="s">空欄なら自動取得の価格を使います。注文の前に証券会社の画面の値を入れると、株数を計算し直します。</p>
+<div class="g2"><label>TQQQ<input id="p_TQQQ" inputmode="decimal"></label><label>SOXL<input id="p_SOXL" inputmode="decimal"></label><label>GLDM<input id="p_GLDM" inputmode="decimal"></label><label>EDV<input id="p_EDV" inputmode="decimal"></label><label>1ドル=円<input id="fx" inputmode="decimal"></label></div>
+<h2>記録</h2><div id="log"></div>
+<details><summary>バックアップと復元</summary><p class="s">資産はこの端末のブラウザにだけ保存されます。機種変更や履歴の消去で消えるため、ときどきコピーして残してください。</p><div class="row"><button id="exp">コピー</button><button id="imp">下の内容で復元</button></div><textarea id="bk" rows="4" aria-label="バックアップの内容"></textarea><p class="s" id="bkm" role="status"></p></details>
+</section>
+<section id="chart" hidden>
+<h2 style="margin-top:22px">MRIの推移</h2><div class="row" id="rng"></div><p id="tip" class="s" style="min-height:1.5em"></p><svg id="c1" width="100%" height="280" role="img" aria-label="MRIの推移"></svg>
+<h2>VIXイベントの記録</h2><p>1990年からの全期間で<b id="evn"></b>回。月中高値が+2σを超えた日に始まり、+1σを10営業日続けて下回ると終わります。</p><div id="evs"></div>
+</section>
+<section id="test" hidden>
+<style>.bt{margin:14px 0 30px}.bt td b{font-size:16px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.key i{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:6px}</style>
+<h1 style="padding-top:22px;font-size:32px">下落は浅くなる。ただしITバブル崩壊では9割減</h1><div id="bts"></div>
+<p class="s">片道0.5%のコストを含み、税は含みません。2000年からの分は、ナスダック100の日々の値動きを3倍し、経費と借入コストを引いた推計です。ナスダック100は配当を含みません。イベントの買いは開始日の終値で1回だけ行う前提です。過去の結果で、将来を示すものではありません。</p>
+</section>
+<section id="rules" hidden>
+<style>#rl div{padding:12px 0;border-bottom:1px solid var(--line)}#rl span{font-size:13px;font-weight:700;border:1px solid var(--ink);padding:1px 6px;margin-right:8px;white-space:nowrap}#rl span.x{background:var(--redbg);border-color:var(--redbg);color:#fff}</style>
+<h2 style="margin-top:22px">使っているルールと出どころ</h2><div id="rl"></div>
+<h2>データの状態</h2><div id="st"></div>
+<p class="s">恐怖指数研究所の公開情報を基にした非公式の個人用ツールです。投資助言ではありません。</p>
+</section>
+</main>
+<style>nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}nav a{min-height:56px;display:grid;place-items:center;color:var(--sub);text-decoration:none;font-weight:700;font-size:15px;border-top:5px solid transparent}nav a.on{color:var(--ink);border-color:var(--red)}</style>
+<nav aria-label="画面"><a href="#today">今日</a><a href="#assets">資産</a><a href="#chart">推移</a><a href="#test">検証</a><a href="#rules">ルール</a></nav>
+<script src="rules.js"></script>
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),N=v=>{const n=parseFloat(String(v??'').normalize('NFKC').replace(/[,$¥\s]/g,''));return isFinite(n)&&n>=0?n:0};
+const usd=(v,d=0)=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),dt=d=>d?`${d/1e4|0}/${(d/100|0)%100}/${d%100}`:'',KEY='kurotori.v1';
+const blank=()=>({k:{sym:'TQQQ',qty:0,avg:0,cash:0,bought:null,event:null,dep:0},c:{cash:0,TQQQ:0,GLDM:0,EDV:0,done:null,doneSyms:[],event:null},p:{},fx:0,log:[]});
+let S=blank(),M=null,B=null,T=[],range=1;
+const fix=o=>{const b=blank();return{...b,...o,k:{...b.k,...o.k},c:{...b.c,...o.c},p:{...o.p},log:Array.isArray(o.log)?o.log:[]}};
+try{const r=localStorage.getItem(KEY);if(r)S=fix(JSON.parse(r))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const price=s=>N(S.p[s])||M?.px[s]?.price||0;
+const F={k_sym:['k','sym'],k_cash:['k','cash'],k_qty:['k','qty'],k_avg:['k','avg'],c_cash:['c','cash'],c_TQQQ:['c','TQQQ'],c_GLDM:['c','GLDM'],c_EDV:['c','EDV'],p_TQQQ:['p','TQQQ'],p_SOXL:['p','SOXL'],p_GLDM:['p','GLDM'],p_EDV:['p','EDV']};
+const fill=()=>{for(const i in F){const[a,b]=F[i];if(document.activeElement!==$(i))$(i).value=b==='sym'?S.k.sym:S[a][b]||''}if(document.activeElement!==$('fx'))$('fx').value=S.fx||''};
+const calMonth=()=>{const d=new Date();return d.getFullYear()*100+d.getMonth()+1};
+const age=()=>{const d=M.asOf;return Math.floor((Date.now()-new Date(d/1e4|0,(d/100|0)%100-1,d%100))/864e5)};
+const evStart=()=>M.vix.event?M.vix.events.at(-1)[0]:null;
+
+function judge(){
+  const k=S.k,g=M.macd[k.sym],mon=calMonth(),es=evStart(),out=[];let kr,cr;
+  const p=price(k.sym);
+  if(!p)kr={action:'wait',why:k.sym+'の価格を「資産」で入力してください',weight:0,order:null};
+  else if(k.qty>0&&!(k.avg>0))kr={action:'wait',why:'平均取得単価を「資産」で入力してください',weight:0,order:null};
+  else if(k.dep>0){const n=Math.floor(Math.min(k.dep/2,k.cash)/p);kr={action:'buy',why:'入金の半分を対象資産に入れる',weight:k.qty*p/(k.qty*p+k.cash),order:n?{side:'buy',sym:k.sym,qty:n,price:p,amount:n*p,why:'入金の半分',rule:'deposit'}:null}}
+  else kr=Rules.kinko({sym:k.sym,qty:k.qty,avg:k.avg,cash:k.cash,boughtMonth:k.bought},{price:p,month:mon,event:!!es&&k.event!==es,macdBlocked:g?g.blocked:true,macdReason:g?g.reason:'データなし'});
+  if(kr.order)out.push({acct:'k',...kr.order});
+  const c=S.c,syms=['TQQQ','GLDM','EDV'],miss=syms.filter(s=>c[s]>0&&!price(s));
+  if(miss.length)cr={action:'wait',why:miss.join('、')+'の価格を「資産」で入力してください',orders:[]};
+  else cr=Rules.core({cash:c.cash,pos:Object.fromEntries(syms.map(s=>[s,{qty:c[s]}])),doneMonth:null},{month:mon,event:!!es&&c.event!==es,price:Object.fromEntries(syms.map(s=>[s,price(s)])),cheapZ:Object.fromEntries(syms.map(s=>[s,M.cheap[s].z])),cheapP:Object.fromEntries(syms.map(s=>[s,M.cheap[s].p]))});
+  let co=cr.orders;if(cr.action==='orders'&&c.done===mon){co=co.filter(o=>!c.doneSyms.includes(o.sym));if(!co.length)cr={action:'none',why:'今月分は実行済み',orders:[]}}
+  co.forEach(o=>out.push({acct:'c',...o}));return{kr,cr,out};
+}
+const AN={k:'待機金均衡法',c:'長期ポートフォリオ'};
+function ticket(o,i){const lim=o.price*(o.side==='buy'?1.003:.997);return`<div class="tk ${o.side}"><span class="s">${AN[o.acct]}　${E(o.why)}</span><div class="big">${o.sym} を ${o.qty.toLocaleString()}株 ${o.side==='buy'?'買う':'売る'}</div><p>指値の目安 ${usd(lim,2)}　概算 ${usd(o.amount)}</p><div class="row"><button data-copy="${i}">内容をコピー</button><a class="btn" href="https://www.sbisec.co.jp/ETGate" target="_blank" rel="noopener noreferrer">SBI証券を開く</a></div><div class="g2" style="margin-top:12px"><label>約定した株数<input id="fq${i}" inputmode="numeric" value="${o.qty}"></label><label>約定単価（USD）<input id="fp${i}" inputmode="decimal" value="${o.price.toFixed(2)}"></label></div><div class="row"><button class="on" data-fill="${i}">約定を記録</button></div><p class="s" id="fm${i}" role="status"></p></div>`}
+
+function draw(){
+  if(!M)return;const J=judge(),has=S.k.qty*1+S.k.cash+S.c.cash+S.c.TQQQ+S.c.GLDM+S.c.EDV>0,m=M.mri;T=J.out;
+  $('asof').textContent=`${dt(M.asOf)} の米国市場の値`;
+  $('verdict').textContent=!has?'まず資産を入力':M.vix.event&&T.some(o=>o.rule==='event')?'VIXイベント発生':T.length?`注文が${T.length}件`:'今日は何もしない';
+  $('vwhy').textContent=!has?'下の「資産」で株数と待機金を入れると、売買の判断が出ます。':T.length?'内容を確かめて、証券会社の画面で注文してください。':J.kr.why;
+  const a=age(),bad=Object.entries(M.status).filter(e=>String(e[1]).startsWith('取得失敗')).map(e=>e[0]),w=[];
+  if(a>4)w.push(`データが${a}日前のものです。更新されるまで注文に使わないでください。`);if(bad.length)w.push('取得できなかったデータ: '+bad.join('、'));
+  $('warn').hidden=!w.length;$('warn').textContent=w.join(' ');
+  $('mri').textContent=m.mri.toFixed(0);$('mriw').textContent=m.mri>=80?'警戒の水準':m.mri<=8?'底に近い水準':m.mri>=60?'やや高い':m.mri>=40?'中くらい':'低い';$('mk').style.left=m.mri+'%';
+  $('parts').innerHTML=[['VIX '+M.raw.vix,m.vix],['SKEW '+M.raw.skew,m.skew],['CAPE '+M.raw.cape,m.cape]].map(([n,v])=>`<div class="bar"><span>${n}</span><div><i style="width:${v}%"></i></div><em>${v.toFixed(0)}</em></div>`).join('')+'<small>それぞれ10年の傾向と比べたリスクの高さ（0〜100）</small>';
+  $('tickets').innerHTML=(T.some(o=>o.rule==='event')?'<p>イベントの開始は底を意味しません。底を確かめる方法は原典の有料部分にあり、このアプリは判定していません。</p>':'')+T.map(ticket).join('')+[['k',J.kr],['c',J.cr]].filter(([x])=>!T.some(o=>o.acct===x)).map(([x,r])=>`<div class="acct"><span class="s">${AN[x]}</span><div>${E(r.why)}</div></div>`).join('');
+  const v=M.vix,g=M.macd[S.k.sym];
+  $('conds').innerHTML=`<div class="acct"><span class="s">VIXイベント</span><div class="v">${v.event?'発生中':'なし'}</div><small>高値${v.high.toFixed(1)}。${v.s2.toFixed(1)}を超えると発生</small></div><div class="acct"><span class="s">${S.k.sym}の月足MACD</span><div class="v">${g?g.blocked?'買い停止':'買い可':'データなし'}</div><small>${g?E(g.reason):''}（前月までの確定値）</small></div>`+['TQQQ','GLDM','EDV'].map(s=>{const c=M.cheap[s],k=Rules.strength(c.p)*100;return`<div class="acct"><span class="s">${s}の買い強度（長期）</span><div class="v">${k.toFixed(0)}%</div><small>${c.name}${c.value}。10年の傾向から${Math.abs(c.z).toFixed(1)}σ${c.z<0?'割高':'割安'}</small></div>`}).join('');
+  const kp=S.k.qty*price(S.k.sym),kt=kp+S.k.cash,cv={TQQQ:S.c.TQQQ*price('TQQQ'),GLDM:S.c.GLDM*price('GLDM'),EDV:S.c.EDV*price('EDV'),待機金:S.c.cash},ct=Object.values(cv).reduce((x,y)=>x+y,0);
+  $('tot').textContent=usd(kt+ct);$('totj').textContent=S.fx?'約'+Math.round((kt+ct)*S.fx).toLocaleString()+'円':'為替を入れると円でも表示します';
+  const bar=(o,t)=>t?`<div class="stack2">${Object.entries(o).map(([n,x],i)=>x>0?`<i class="${'abcd'[i]}" style="width:${x/t*100}%">${x/t>.13?n:''}</i>`:'').join('')}</div><p class="s">${Object.entries(o).filter(e=>e[1]>0).map(([n,x])=>`${n} ${(x/t*100).toFixed(1)}%（${usd(x)}）`).join('　')}</p>`:'<p class="s">まだ入力がありません。</p>';
+  const gain=S.k.avg&&S.k.qty?`<p>含み損益 <b>${kp>=S.k.avg*S.k.qty?'+':'−'}${usd(Math.abs(kp-S.k.avg*S.k.qty))}</b>（${((price(S.k.sym)/S.k.avg-1)*100).toFixed(1)}%）</p>`:'';
+  $('kbar').innerHTML=bar({[S.k.sym]:kp,待機金:S.k.cash},kt)+gain;$('cbar').innerHTML=bar(cv,ct);
+  for(const s of['TQQQ','SOXL','GLDM','EDV'])$('p_'+s).placeholder=M.px[s]?M.px[s].price.toFixed(2):'未取得';
+  $('log').innerHTML=S.log.length?`<table><tr><th>日付</th><th>内容</th><th>金額</th></tr>${S.log.slice(-20).reverse().map(l=>`<tr><td>${E(l.d)}</td><td>${E(l.t)}</td><td>${usd(N(l.a))}</td></tr>`).join('')}</table><div class="row"><button id="undo">直前の記録を取り消す</button></div>`:'<p class="s">約定や入金を記録すると、ここに残ります。</p>';
+  $('st').innerHTML='<table>'+Object.entries(M.status).map(([k,x])=>`<tr><td>${E(k)}</td><td>${E(x==='ok'?'取得済み':x)}</td></tr>`).join('')+'</table><p class="s">最終更新 '+E(new Date(M.updatedAt).toLocaleString('ja-JP'))+'</p>';
+}
+const note=(t,a,prev)=>{const d=new Date();S.log.push({d:`${d.getMonth()+1}/${d.getDate()}`,t,a,prev});S.log.slice(0,-10).forEach(l=>delete l.prev)};
+const snap=()=>JSON.stringify({k:S.k,c:S.c});
+function fillOrder(i){
+  const o=T[i],q=Math.floor(N($('fq'+i).value)),p=N($('fp'+i).value),say=t=>$('fm'+i).textContent=t;
+  if(!q||!p)return say('株数と単価を入れてください');
+  const A=S[o.acct],buy=o.side==='buy',held=o.acct==='k'?A.qty:A[o.sym];
+  if(buy&&q*p>A.cash*1.0001)return say('待機金より大きい金額です');if(!buy&&q>held)return say('保有株数より多い株数です');
+  const prev=snap();A.cash=Math.round((A.cash+(buy?-1:1)*q*p)*100)/100;
+  if(o.acct==='k'){if(buy)A.avg=Math.round((A.avg*A.qty+q*p)/(A.qty+q)*1e4)/1e4;A.qty+=buy?q:-q;if(o.rule==='dip')A.bought=calMonth();if(o.rule==='take')A.bought=null;if(o.rule==='event')A.event=evStart();if(o.rule==='deposit')A.dep=0}
+  else{A[o.sym]+=buy?q:-q;if(o.rule==='event')A.event=evStart();else{if(A.done!==calMonth()){A.done=calMonth();A.doneSyms=[]}A.doneSyms.push(o.sym)}}
+  delete S.p[o.sym];note(`${o.sym} ${q}株を${usd(p,2)}で${buy?'買い':'売り'}`,q*p,prev);save();fill();draw();
+}
+addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fill)fillOrder(+b.dataset.fill);
+  if(b.dataset.copy){const o=T[+b.dataset.copy];try{await navigator.clipboard.writeText(`${o.sym} ${o.side==='buy'?'買い':'売り'} ${o.qty}株 指値${(o.price*(o.side==='buy'?1.003:.997)).toFixed(2)}ドル`);b.textContent='コピーしました'}catch{b.textContent='コピーできませんでした'}}
+  if(b.id==='depb'){const a=N($('dep').value);if(a){const p=snap();S.k.cash+=a;S.k.dep+=a;$('dep').value='';note('入金',a,p);save();fill();draw();location.hash='today'}}
+  if(b.id==='undo'){const l=S.log.pop();if(l?.prev)Object.assign(S,JSON.parse(l.prev));save();fill();draw()}
+  if(b.id==='exp'){$('bk').value=JSON.stringify(S);try{await navigator.clipboard.writeText($('bk').value);$('bkm').textContent='コピーしました'}catch{$('bk').select();$('bkm').textContent='下の文字を選んでコピーしてください'}}
+  if(b.id==='imp'){try{const o=JSON.parse($('bk').value);if(!o.k||!o.c)throw 0;const n=fix(o);n.k.sym=n.k.sym==='SOXL'?'SOXL':'TQQQ';for(const f of['qty','avg','cash','dep'])n.k[f]=N(n.k[f]);for(const f of['cash','TQQQ','GLDM','EDV'])n.c[f]=N(n.c[f]);n.fx=N(n.fx);if(!Array.isArray(n.c.doneSyms))n.c.doneSyms=[];S=n;save();fill();draw();$('bkm').textContent='復元しました'}catch{$('bkm').textContent='内容を読み取れません'}}
+  if(b.dataset.r){range=+b.dataset.r;chart()}
+});
+for(const i in F)$(i).addEventListener('input',()=>{const[a,b]=F[i],v=$(i).value;S[a][b]=b==='sym'?v:/qty|^(TQQQ|GLDM|EDV)$/.test(b)&&a!=='p'?Math.floor(N(v)):N(v);save();draw()});
+$('fx').addEventListener('input',()=>{S.fx=N($('fx').value);save();draw()});
+
+const tm=d=>Date.UTC(d/1e4|0,(d/100|0)%100-1,d%100||1);
+function chart(){
+  $('rng').innerHTML=[[1,'1年'],[5,'5年'],[20,'2009年から']].map(([v,t])=>`<button data-r="${v}" class="${v===range?'on':''}">${t}</button>`).join('');
+  const el=$('c1'),W=el.clientWidth;if(!W||!M)return;const H=280,R=30,end=tm(M.asOf),h=M.hist.filter(p=>tm(p[0])>=end-range*366*864e5),x0=tm(h[0][0]),X=d=>(tm(d)-x0)/(end-x0)*(W-R),Y=v=>10+(100-v)/100*(H-36);
+  let s=[0,8,50,80,100].map(v=>`<line x1="0" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${v===80?'--red':v===8?'--ink':'--line'})" ${v===8||v===80?'stroke-dasharray="4 4"':''}/><text x="${W}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--sub)">${v}</text>`).join('');
+  s+=`<path d="M${h.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="${X(M.asOf)}" cy="${Y(M.mri.mri)}" r="5" fill="var(--red)"/><text x="0" y="${H-4}" font-size="13" fill="var(--sub)">${dt(h[0][0])}</text><text x="${W-R}" y="${H-4}" text-anchor="end" font-size="13" fill="var(--sub)">${dt(M.asOf)}</text><line id="cur" y1="10" y2="${H-26}" stroke="var(--red)" visibility="hidden"/>`;
+  el.innerHTML=s;$('tip').textContent='グラフに触れると日ごとの値が出ます';
+  el.onpointermove=el.onpointerdown=e=>{const x=e.clientX-el.getBoundingClientRect().left;let b=h[0];for(const p of h)if(Math.abs(X(p[0])-x)<Math.abs(X(b[0])-x))b=p;$('tip').textContent=`${dt(b[0])}　MRI ${b[1].toFixed(1)}`;const c=$('cur');c.setAttribute('x1',X(b[0]));c.setAttribute('x2',X(b[0]));c.setAttribute('visibility','visible')};
+  $('evn').textContent=M.vix.events.length;$('evs').innerHTML='<table><tr><th>開始</th><th>終了</th></tr>'+M.vix.events.slice().reverse().map(e=>`<tr><td>${dt(e[0])}</td><td>${e[1]?dt(e[1]):'継続中'}</td></tr>`).join('')+'</table>';
+}
+const CO={kinko:'var(--red)',rebal:'var(--ink)',hold:'light-dark(#9a9a9a,#888)',ndx:'light-dark(#3a66c9,#8fb0ff)'};
+function tests(){
+  if(!B)return;$('bts').innerHTML=B.map((b,i)=>`<h2>${b.title}</h2><p class="s">${b.note}。${dt(b.end)}まで。開始時を1とした倍率（縦軸は対数）</p><svg id="b${i}" width="100%" height="230" role="img" aria-label="${b.title}の資産の推移"></svg><div class="key">${b.runs.map(r=>`<span><i style="background:${CO[r.k]}"></i>${r.label}</span>`).join('')}</div><div class="bt"><table><tr><th>方法</th><th>倍率</th><th>年率</th><th>最大下落</th><th>回復まで</th></tr>${b.runs.map(r=>`<tr><td>${r.label}</td><td>${r.x}</td><td>${r.cagr}%</td><td><b>${r.dd<=-99.9?"ほぼ全損":r.dd+"%"}</b></td><td>${r.underYears}年</td></tr>`).join('')}</table></div>`).join('');
+  B.forEach((b,i)=>{const el=$('b'+i),W=el.clientWidth;if(!W)return;const H=230,R=44,all=b.runs.flatMap(r=>r.curve.map(p=>p[1])),lo=Math.log10(Math.max(.001,Math.min(...all))),hi=Math.log10(Math.max(...all)),x0=tm(b.runs[0].curve[0][0]),x1=tm(b.end),X=d=>(tm(d)-x0)/(x1-x0)*(W-R),Y=v=>8+(hi-Math.log10(Math.max(v,.001)))/(hi-lo)*(H-34);let s='';
+    for(let e=Math.ceil(lo);e<=hi;e++){const y=Y(10**e);s+=`<line x1="0" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${W}" y="${y+4}" text-anchor="end" font-size="13" fill="var(--sub)">${10**e>=1?10**e:(10**e).toFixed(-e)}</text>`}
+    s+=['hold','ndx','rebal','kinko'].map(k=>{const r=b.runs.find(r=>r.k===k);return`<path d="M${r.curve.map(p=>X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('L')}" fill="none" stroke="${CO[k]}" stroke-width="${k==='kinko'?3:1.6}"/>`}).join('')+`<text x="0" y="${H-4}" font-size="13" fill="var(--sub)">${dt(b.runs[0].curve[0][0])}</text><text x="${W-R}" y="${H-4}" text-anchor="end" font-size="13" fill="var(--sub)">${dt(b.end)}</text>`;el.innerHTML=s});
+}
+$('rl').innerHTML=[['原典','対象資産と待機金を50:50に保つ。入金は半分をすぐ対象資産へ'],['原典','上がったら50:50まで売る。ただし平均取得単価を上回っているときだけ'],['原典','下がったら50:50まで買う。平均取得単価を下回り、月1回まで、月足MACDが止めていないときだけ'],['原典','VIXイベント中は平均取得単価を無視して50:50まで買う'],['原典','長期の目標はTQQQ 60%、GLDM 30%、EDV 10%。割高なら超過分の1/4、1/2、全部を売る（+1σ、+2σ、+3σ）'],['添付のみ','買い強度は「50%を引いて2倍し、3乗」。係数はTQQQ 0.075、GLDM 0.018、EDV 0.004。Xの元投稿は確認できていません'],['補った','50:50から5ポイント以上ずれるまで動かない。原典に数字がないため'],['補った','MACDは前月までの確定値で判定。陰ヒストグラムが拡大中なら停止、縮小で再開。陽ならMACD線が下がった月は停止'],['補った','長期の目標比率は、待機金を含む全体に対する割合として計算'],['未実装','VIXイベントの「底」の判定。原典の有料部分にあるため']].map(([a,b])=>`<div><span class="${a==='原典'?'':'x'}">${a}</span>${b}</div>`).join('');
+const views=['today','assets','chart','test','rules'];
+function go(){const h=views.includes(location.hash.slice(1))?location.hash.slice(1):'today';views.forEach(v=>$(v).hidden=v!==h);document.querySelectorAll('nav a').forEach(a=>{const o=a.hash==='#'+h;a.classList.toggle('on',o);o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});scrollTo(0,0);if(h==='chart')chart();if(h==='test')tests()}
+addEventListener('hashchange',go);const ro=new ResizeObserver(()=>{if(!$('chart').hidden)chart();if(!$('test').hidden)tests()});ro.observe(document.querySelector('main').parentNode);
+const load=async()=>{try{const r=await fetch('data/market.json',{cache:'no-store'});if(!r.ok)throw 0;M=await r.json();draw();if(!$('chart').hidden)chart()}catch{$('asof').textContent='';$('verdict').textContent='データを読めません';$('vwhy').textContent='通信を確かめて、開き直してください。'}};
+fill();go();load();fetch('data/backtest.json').then(r=>r.json()).then(j=>{B=j;if(!$('test').hidden)tests()}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>

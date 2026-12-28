@@ -1,0 +1,8 @@
+{
+  "mode": "paper",
+  "auto_paper": true,
+  "symbol": "TQQQ",
+  "market_json": "https://YOUR_NAME.github.io/mri-pilot/data/market.json",
+  "max_order_usd": 1000,
+  "max_day_usd": 2000
+}

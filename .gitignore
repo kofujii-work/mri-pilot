@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+broker/config.json
+broker/ledger-*.jsonl
+broker/STOP
+.pytest_cache/
