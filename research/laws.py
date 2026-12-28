@@ -80,4 +80,4 @@ for k, (lev, c) in G.items(): o = m.run([a], len(m.days) - a, lev, cash0=615, co
 print(X["dcaN"])
 o = boot2(N, 126, G, n=1500, kw=dict(cash0=615, contrib=615)); X["dcaB"] = {k: dict(mult=r2(np.median(v["net"] / v["paid"])), p10=r2(np.percentile(v["net"] / v["paid"], 10)), loss=r2(np.mean(v["net"] < v["paid"]) * 100), win=r2(np.mean(v["net"] > o["指数"]["net"]) * 100)) for k, v in o.items() if not k.startswith("アプリ")}; [print(k, v) for k, v in X["dcaB"].items()]
 o = boot2(N, 126, G, n=1500, sh=(mu - math.log(1.08)) / 252, kw=dict(cash0=615, contrib=615)); X["dcaB8"] = {k: dict(mult=r2(np.median(v["net"] / v["paid"])), p10=r2(np.percentile(v["net"] / v["paid"], 10)), loss=r2(np.mean(v["net"] < v["paid"]) * 100), win=r2(np.mean(v["net"] > o["指数"]["net"]) * 100)) for k, v in o.items() if not k.startswith("アプリ")}; print("伸び8%"); [print(k, v) for k, v in X["dcaB8"].items()]
-json.dump(X, open(H / "laws.json", "w"), ensure_ascii=False, separators=(",", ":"))
+if __name__ == "__main__": json.dump(X, open(H / "laws.json", "w"), ensure_ascii=False, separators=(",", ":"))

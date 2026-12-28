@@ -55,6 +55,17 @@ def kinko(acc, mkt, cfg=DEFAULTS):
     return {**r, "action": "none", "why": "50:50の範囲内。何もしない"}
 
 
+def deposit(acc, price, dep, cfg=DEFAULTS):
+    """入金の配り方。acc["cash"] は入金を足した後の額。
+
+    入金後の全体で目標比率に届く分だけETFを買い、残りは待機金に置く。売らないので、比率が目標を飛び越えることはない。
+    """
+    pos = price * acc["qty"]
+    need = cfg["kinko_target"] * (pos + acc["cash"]) - pos
+    n = math.floor(max(0.0, min(need, dep, acc["cash"])) / price)
+    return _o("buy", acc["sym"], n, price, "入金で比率をそろえる", "deposit") if n else None
+
+
 def strength(p_cheap):
     """割安側の累積確率(0〜1) → 買い強度(0〜1)。50%を引いて2倍し、正のときだけ3乗。"""
     return max(0.0, 2 * (p_cheap - 0.5)) ** 3

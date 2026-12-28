@@ -6,9 +6,10 @@ typedef struct {
   int mode;      // 0=保有のみ 1=定期 2=幅 3=待機金均衡法
   int period, offset, lag, integer;
   int f_cost, f_macd, f_month, f_event;   // 待機金均衡法の条件
-  int dir;       // 1=入金は比率が目標に近づくように配る(売らない)
+  int dir;       // 入金の配り方 0=wの割合 1=目標に届く分だけ 2=少ない側へ全額 3=1だがMACD停止中は待機金 4=1だがMACD停止中は半分まで
 } P;
 typedef struct { double final, net, maxdd, under, trades, taxpaid, paid; } R;
+long CNT[40][3];   // 入金の行き先: 0=全額待機金 1=分ける 2=全額ETF
 static double disp(double p){ while(p>120)p*=.5; while(p<30)p*=2; return p; }
 // r: ETF日次収益 rf: 現金日次収益 gate: 買い停止 ev: イベント番号(0=なし) mon: 月番号 yr: 年
 void sim(int n,const double*r,const double*rf,const signed char*gate,const int*ev,const int*mon,const int*yr,const P*p,R*o,double*curve){
@@ -27,7 +28,9 @@ void sim(int n,const double*r,const double*rf,const signed char*gate,const int*e
       if(i==0||(q<=0&&p->mode!=0&&i<3)){want=p->w*tot-pos;rule=9;} \
       else if(dep>0&&p->mode==1&&i%p->period==p->offset%p->period){want=gap*p->frac;rule=1;} \
       else if(dep>0&&p->mode==0&&p->w>=1){want=cash;rule=8;} \
-      else if(dep>0&&p->dir){want=fmin(fmax(gap,0),dep);rule=8;} \
+      else if(dep>0&&p->dir){ double e=fmin(fmax(gap,0),dep); \
+        want=p->dir==2?(gap>0?dep:0):p->dir==3?(gate[i]?0:e):p->dir==4?(gate[i]?fmin(e,dep*.5):e):e; rule=8; \
+        int y=i/252; if(y<40)CNT[y][want<=0?0:want>=dep-1e-9?2:1]++; } \
       else if(dep>0){want=p->mode==0?dep*p->w:(p->mode==3?dep*.5:dep*p->w);rule=8;} \
       else if(p->mode==1){ if(i%p->period==p->offset%p->period&&i>=(p->offset?p->offset:1)){want=gap*p->frac;rule=1;} } \
       else if(p->mode==2){ if(fabs(ww-p->w)>p->band){want=gap*p->frac;rule=1;} } \

@@ -27,6 +27,13 @@
     return { ...r, action: 'none', why: '50:50の範囲内。何もしない' };
   }
 
+  // 入金の配り方。入金後の全体で目標比率に届く分だけ買い、残りは待機金。目標を飛び越えない
+  function deposit(acc, price, dep, cfg = DEFAULTS) {
+    const pos = price * acc.qty, need = cfg.kinko_target * (pos + acc.cash) - pos;
+    const n = Math.floor(Math.max(0, Math.min(need, dep, acc.cash)) / price);
+    return n ? o('buy', acc.sym, n, price, '入金で比率をそろえる', 'deposit') : null;
+  }
+
   const strength = p => Math.max(0, 2 * (p - 0.5)) ** 3;
 
   function core(acc, mkt, cfg = DEFAULTS) {
@@ -54,6 +61,6 @@
     }
     return { action: out.length ? 'orders' : 'none', why: out.length ? '' : '今月は買い強度が足りず、動きなし', orders: out };
   }
-  g.Rules = { DEFAULTS, kinko, core, strength };
+  g.Rules = { DEFAULTS, kinko, core, deposit, strength };
   if (typeof module !== 'undefined') module.exports = g.Rules;
 })(typeof window !== 'undefined' ? window : globalThis);

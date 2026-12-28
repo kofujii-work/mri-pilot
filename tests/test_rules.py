@@ -110,3 +110,26 @@ def test_unknown_is_not_resent(tmp_path):
 def test_event_once(tmp_path):
     r = mk(tmp_path, event=True); _, i = r.propose(); r.approve(i)
     assert r.propose()[0]["why"].startswith("今回のVIXイベント")
+
+
+def test_deposit_never_overshoots():
+    R, cases = random.Random(3), []
+    for _ in range(2000):
+        p, dep = round(R.uniform(5, 200), 2), round(R.uniform(50, 5000), 2)
+        cases.append([{"sym": "TQQQ", "qty": R.randint(1, 400), "cash": round(R.uniform(0, 30000) + dep, 2)}, p, dep])
+    js = "const R=require('./docs/rules.js');let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.stringify(JSON.parse(s).map(c=>R.deposit(...c)))))"
+    out = json.loads(subprocess.run(["node", "-e", js], input=json.dumps(cases), capture_output=True, text=True, cwd=ROOT, check=True).stdout)
+    kinds = set()
+    for (a, p, dep), j in zip(cases, out):
+        o = rules.deposit(a, p, dep)
+        assert (o or {}).get("qty") == (j or {}).get("qty")
+        n, tot = (o["qty"] if o else 0), a["qty"] * p + a["cash"]
+        w0, w1 = a["qty"] * p / (tot - dep), (a["qty"] + n) * p / tot
+        assert n * p <= dep + 1e-6 and n * p <= a["cash"] + 1e-6
+        if w0 < .5:
+            assert w1 <= .5 + 1e-9                       # 下にいたら50%を飛び越えない
+        assert n == 0 or w1 <= .5 + 1e-9
+        kinds.add("cash" if n == 0 else "all" if dep - n * p < p else "split")
+    assert kinds == {"cash", "all", "split"}
+    f = lambda q, c: (rules.deposit({"sym": "T", "qty": q, "cash": c + 600}, 10, 600) or {"qty": 0})["qty"] * 10
+    assert (f(490, 5000), f(400, 6000), f(600, 4000)) == (350, 600, 0)
