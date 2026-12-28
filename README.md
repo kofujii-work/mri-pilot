@@ -1,0 +1,2 @@
+# mri-pilot
+Automatic investment 
