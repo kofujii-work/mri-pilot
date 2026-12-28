@@ -46,6 +46,12 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;line-heig
 <h2>金額の影響は小さく、開始日の運は大きい</h2>
 <p>500ドルでも20万ドルでも、10年の年率の差は1ポイント未満でした。</p><p>年1回の方法は<b>何月に戻すか</b>で結果が大きく変わります。資金を4つに分け、3か月ずつずらして戻すと、ばらつきが減ります。</p><div id="tr"></div><p class="s">その年のどの日に始めたかによる、20年後の資産の幅。指数を1とした倍率で、下位5%〜上位5%。</p>
 
+<h2>頻度で差がつく理由は、税が主役ではない</h2><div id="l1"></div><p class="s">20年の年率（中央値）。右端は、日々の値動きの順番をばらばらにして「流れ」を消した場合（税・費用なし）。</p>
+<p>毎月と年1回の差は、税込みで5.7ポイント。<b>税をなくしても4.9ポイント残ります。</b>流れを消すと差は消え、わずかに頻繁なほうが良くなりました。つまり主因は、NASDAQ100に大きな上昇と下落の<b>長い流れ</b>があったことです。税は2番目です。</p>
+<p>一方、<b>一度も戻さない</b>と、どの市場でも大きく悪化しました。TQQQの比率が膨らみ、暴落をほぼ全額で受けるためです。</p>
+<h2>比率0〜100%で、頂上は途中にある</h2><div id="l2"></div><p class="s">過去の20年（毎月始めた254通り）、年1回戻す。100%はTQQQを持つだけ。</p>
+<h2>ちょうどよい比率は、指数の伸びで決まる</h2><div id="l3"></div><p class="s">TQQQの比率。並べ替えた各1,000通りの20年、税・費用込み。目安の式：（指数の伸び＋値動きの荒さ²÷2−金利−1%）÷（3×荒さ²）。荒さは年26%、金利は3.1%。</p>
+<h2>毎月10万円を積み立てると</h2><div class="row" id="lb"></div><div id="l4"></div><p class="s" id="ln"></p><div id="l5"></div><p class="s">値動きを並べ替えた1,500通りの20年。悪い1割は、10回に1回はこれより悪いという値。10万円は615ドル（1ドル162.7円）で計算。</p>
 <h2>この検証で分からないこと</h2><ul><li>将来。過去の1つの市場がうまくいった記録が中心です。</li><li>円での損益。円高になると手取りは減ります。</li><li>暴落の途中で、あなたがルールを守れるか。</li><li>長期ポートフォリオ（TQQQ、GLDM、EDV）。まだ検証していません。</li></ul><p class="s">投資助言ではありません。計算のコードはリポジトリの research/ にあります。</p>
 </main><script>{
 const $=i=>document.getElementById(i),NM={ndx:'NASDAQ100',x3:'TQQQを持つだけ',app:'今のアプリ ±5',app_b15:'アプリ ±15',app_b20:'アプリ ±20',cal252:'年1回だけ',cal21:'毎月',app_noevent:'VIXの買いなし',app_nomacd:'MACDなし',app_nocost:'単価の条件なし'},CO={ndx:'var(--blue)',x3:'var(--gray)',app:'var(--red)',app_b15:'var(--grn)',cal252:'var(--ink)'};
@@ -67,5 +73,13 @@ fetch('data/research.json').then(r=>r.json()).then(j=>{D=j;chart();hor();
  $('wt').innerHTML=T(['TQQQの比率','年率 中央','悪い1割','元本割れ','下落 中央'],Object.entries(D.weight).map(([w,v])=>({me:w==='50',c:[w+'%',p(v.med),p(v.p10),p(v.loss),p(v.dd,0)]})));
  $('tr').innerHTML=T(['始めた年','年1回をまとめて','4回に分けて','アプリ ±5'],Object.keys(D.tranche).map(y=>({c:[y+'年',...D.tranche[y].concat([D.luck[y].app]).map(v=>`${v[0].toFixed(1)}〜${v[2].toFixed(1)}`)]})));
 }).catch(()=>{$('ct').textContent='データを読めません。通信を確かめて開き直してください。'});
+let L,ly=20;const DK=['指数','TQQQ100%','半々・年1回','半々・年1回＋入金で調整','半々・毎月','半々・売らない(入金で調整)','アプリ±5','アプリ±15'];
+function dca(){$('lb').innerHTML=[5,10,20,30].map(y=>`<button data-l="${y}" class="${y===ly?'on':''}">${y}年</button>`).join('');const q=L.dca[ly];$('l4').innerHTML=T(['方法','倍率 中央','倍率 最悪','元本割れ','指数に勝つ'],DK.map(k=>({me:k==='アプリ±5',c:[k,q[k].mult.toFixed(1),q[k].minx.toFixed(1),p(q[k].loss,0),k==='指数'?'–':p(q[k].win,0)]})));$('ln').textContent=`過去に毎月始めた${q.n}通り。倍率は、入れた元本に対する手取り。`}
+addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.l){ly=+b.dataset.l;dca()}});
+fetch('data/laws.json').then(r=>r.json()).then(j=>{L=j;const f=L.freq.NDX,h=L.shuffle['1_なし'];
+ $('l1').innerHTML=T(['戻す頻度','税込み','税なし','流れなし'],['毎日','毎月','半年','1年','2年','5年','戻さない'].map(k=>({me:k==='1年',c:[k,p(f[k][3]),p(f[k][0]),p(h[k])]})));
+ $('l2').innerHTML=T(['TQQQ','年率 中央','年率 最悪','指数に勝つ','最悪の下落'],Object.entries(L.w).map(([w,v])=>({me:w==='50',c:[w+'%',p(v.med),p(v.worst),p(v.win,0),v.ddw<=-99.5?'ほぼ全損':p(v.ddw,0)]})));
+ $('l3').innerHTML=T(['指数の伸び','中央値が最良','目安の式','悪い1割が最良'],Object.keys(L.opt).map(g=>({c:['年'+Math.round(g*100)+'%',L.opt[g].best+'%',L.opt[g].kelly+'%',L.opt[g].bestp+'%']})));
+ $('l5').innerHTML=T(['積立20年の倍率','過去並みの伸び','悪い1割','伸び8%','悪い1割'],['指数','TQQQ100%','半々・年1回','TQQQ70・年1回＋入金で調整'].map(k=>({c:[k,L.dcaB[k].mult.toFixed(1),L.dcaB[k].p10.toFixed(1),L.dcaB8[k].mult.toFixed(1),L.dcaB8[k].p10.toFixed(1)]})));dca()}).catch(()=>{});
 const ro=new ResizeObserver(()=>D&&chart());ro.observe(document.body);
 }</script></body></html>

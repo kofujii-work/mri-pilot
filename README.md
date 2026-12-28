@@ -69,4 +69,4 @@ SBI証券は自動化しない。規程第17条が、認めていないプログ
 
 `research/` に全コードがある。データは Actions の「検証用データの取得」で更新する。gcc が必要。
 
-`python research/run.py`（開始月ごと）→ `research/robust.py`（他市場、並べ替え、金額、費用）→ `research/extra.py`（損益分岐、比率、分割）。`lab.py` はシラー教授のデータを `/tmp/sp.csv`（datasets/s-and-p-500 の data.csv）から読む。結果のページは `docs/research.html`。
+`python research/run.py`（開始月ごと）→ `research/robust.py`（他市場、並べ替え、金額、費用）→ `research/extra.py`（損益分岐、比率、分割）→ `research/laws.py`（税・頻度・比率・積立の切り分け）。`lab.py` はシラー教授のデータを `/tmp/sp.csv`（datasets/s-and-p-500 の data.csv）から読む。結果のページは `docs/research.html`。

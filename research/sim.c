@@ -6,6 +6,7 @@ typedef struct {
   int mode;      // 0=保有のみ 1=定期 2=幅 3=待機金均衡法
   int period, offset, lag, integer;
   int f_cost, f_macd, f_month, f_event;   // 待機金均衡法の条件
+  int dir;       // 1=入金は比率が目標に近づくように配る(売らない)
 } P;
 typedef struct { double final, net, maxdd, under, trades, taxpaid, paid; } R;
 static double disp(double p){ while(p>120)p*=.5; while(p<30)p*=2; return p; }
@@ -24,6 +25,9 @@ void sim(int n,const double*r,const double*rf,const signed char*gate,const int*e
     double tot=q*px+cash, want=0; int rule=0;
     #define DECIDE do{ double pos=q*px, ww=tot>0?pos/tot:0, gap=p->w*tot-pos; want=0; rule=0; \
       if(i==0||(q<=0&&p->mode!=0&&i<3)){want=p->w*tot-pos;rule=9;} \
+      else if(dep>0&&p->mode==1&&i%p->period==p->offset%p->period){want=gap*p->frac;rule=1;} \
+      else if(dep>0&&p->mode==0&&p->w>=1){want=cash;rule=8;} \
+      else if(dep>0&&p->dir){want=fmin(fmax(gap,0),dep);rule=8;} \
       else if(dep>0){want=p->mode==0?dep*p->w:(p->mode==3?dep*.5:dep*p->w);rule=8;} \
       else if(p->mode==1){ if(i%p->period==p->offset%p->period&&i>=(p->offset?p->offset:1)){want=gap*p->frac;rule=1;} } \
       else if(p->mode==2){ if(fabs(ww-p->w)>p->band){want=gap*p->frac;rule=1;} } \
@@ -37,7 +41,7 @@ void sim(int n,const double*r,const double*rf,const signed char*gate,const int*e
         if(want>1e-12){ double dq=want/px; avg=(avg*q+want+c)/(q+dq); q+=dq; cash-=want+c; tr++; if(rule==3)fired=pev; if(rule==2)bought=mon[i]; } }
       else if(want<0){ double dq=-want/px; if(dq>q)dq=q; double v=dq*px,c=fmin(v*p->cost,p->cap); yg+=v-c-dq*avg; q-=dq; cash+=v-c; tr++; if(rule==1)bought=-1;
         double base=yg-(carry[0]+carry[1]+carry[2]); double t=base>0?base*p->tax:0; cash-=t-wh; tp+=t-wh; wh=t; }
-      if(rule==8)dep=0; }
+      if(rule==8||(rule==1&&p->mode==1))dep=0; }
     if(p->lag){ tot=q*px+cash; DECIDE; if(rule){pend=1;pamt=want;prule=rule;} if(i==0){ // 初日は当日に買う
         double v=p->w*tot, u=p->integer?disp(px):0; if(u>0)v=floor(v/u+1e-9)*u; double c=fmin(v*p->cost,p->cap); if(v+c>cash){v=cash/(1+p->cost);if(u>0)v=floor(v/u)*u;c=fmin(v*p->cost,p->cap);} if(v>0){q=v/px;avg=(v+c)/q;cash-=v+c;tr++;} pend=0; } }
     double val=q*px+cash, x=p->contrib>0?val/paid:val; if(curve)curve[i]=val;

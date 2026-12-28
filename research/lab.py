@@ -8,9 +8,9 @@ so = Path("/tmp/sim.so")
 subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", "-o", so, H / "sim.c", "-lm"], check=True)
 L = C.CDLL(str(so))
 class P(C.Structure):
-    _fields_ = [(k, C.c_double) for k in "w band frac cost cap tax cash0 contrib".split()] + [(k, C.c_int) for k in "mode period offset lag integer f_cost f_macd f_month f_event".split()]
+    _fields_ = [(k, C.c_double) for k in "w band frac cost cap tax cash0 contrib".split()] + [(k, C.c_int) for k in "mode period offset lag integer f_cost f_macd f_month f_event dir".split()]
 R = np.dtype([(k, "f8") for k in "final net maxdd under trades tax paid".split()])
-BASE = dict(w=.5, band=.05, frac=1, cost=.00495, cap=22, tax=.20315, cash0=10000, contrib=0, mode=3, period=252, offset=0, lag=1, integer=1, f_cost=1, f_macd=1, f_month=1, f_event=1)
+BASE = dict(w=.5, band=.05, frac=1, cost=.00495, cap=22, tax=.20315, cash0=10000, contrib=0, mode=3, period=252, offset=0, lag=1, integer=1, f_cost=1, f_macd=1, f_month=1, f_event=1, dir=0)
 def cfg(**k): return P(**{**BASE, **k})
 ptr = lambda a: a.ctypes.data_as(C.c_void_p)
 rd = lambda n, c=1: {int(r[0]): float(r[c]) for r in list(csv.reader((H / "data" / f"{n}.csv").open()))[1:]}
