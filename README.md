@@ -64,3 +64,9 @@ SBI証券は自動化しない。規程第17条が、認めていないプログ
 - VIXイベントの底の判定は未実装。発注ランナーはイベント1回につき1度だけ買いを提案する
 
 初期データは恐怖指数研究所の公開リポジトリ、Cboe、Shiller教授、Yahoo Financeの値から作った。以後は各配信元から直接取る。
+
+## 6. 検証の再現
+
+`research/` に全コードがある。データは Actions の「検証用データの取得」で更新する。gcc が必要。
+
+`python research/run.py`（開始月ごと）→ `research/robust.py`（他市場、並べ替え、金額、費用）→ `research/extra.py`（損益分岐、比率、分割）。`lab.py` はシラー教授のデータを `/tmp/sp.csv`（datasets/s-and-p-500 の data.csv）から読む。結果のページは `docs/research.html`。
