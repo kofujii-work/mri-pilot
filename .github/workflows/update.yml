@@ -5,6 +5,11 @@ on:
     - cron: "47 22 * * 1-5"      # 引け後の確定値
     - cron: "23 6 * * 2-6"       # SKEWなど遅れて出る値
   workflow_dispatch:
+    inputs:
+      report:
+        description: MRI報告を今すぐ送る
+        type: boolean
+        default: false
 permissions:
   contents: write
   issues: write
@@ -20,11 +25,15 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install requests xlrd
       - run: python -m engine.build
-      - name: 市場の状態が変わったらIssueで知らせる（メールが届く）
+      - name: 知らせを送る
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: python -m engine.notify
+        run: python -m engine.notify ${{ inputs.report && '--report' || '' }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add store docs/data
           git diff --cached --quiet || (git commit -m "データ更新 $(date -u +%FT%H:%MZ)" && git pull --rebase && git push)
+      - name: 更新が失敗したら知らせる
+        if: failure()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python -m engine.notify --failed

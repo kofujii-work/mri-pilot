@@ -11,6 +11,7 @@ from .indicators import lognorm_z, macd_gate, mri, phi, vix_events
 ROOT = Path(__file__).resolve().parent.parent
 ST, OUT = ROOT / "store", ROOT / "docs" / "data" / "market.json"
 ETFS = ["TQQQ", "SOXL", "GLDM", "EDV"]
+START = 20261201            # 損益グラフ用の価格を残し始める日
 status = {}
 
 
@@ -60,6 +61,15 @@ def merge(old, new, jump):
         out[k] = new[k]
         if k > (max(old) if old else 0):
             ref = v
+    return out
+
+
+def freeze(old, new):
+    """損益グラフ用の実際の終値。過去の日は後の株式分割で書き換えられないように固定し、最後の日だけ更新する。"""
+    out, last = dict(old), max(old) if old else START
+    for k, v in new.items():
+        if k > last or (k == last and (k not in out or 0.7 < v / out[k] < 1.4)):
+            out[k] = v
     return out
 
 
@@ -113,19 +123,25 @@ def main():
     last = max(hist)
 
     high = {d: v[0] for d, v in vix.items() if v[0]}
+    live = step("VIX速報", S.vix_today)
+    if live and live[0] > max(high) and high[max(high)] / 4 < live[1] < high[max(high)] * 4:
+        high[live[0]] = live[1]              # 取引中の高値。store/ には書かない
     lim, ev = vix_events(high)
     vd = max(high)
     mu, sd = lim[vd // 100]
     event = bool(ev and ev[-1][1] is None)
 
-    px, gate = {}, {}
+    px, gate, raw, splits = {}, {}, {}, []
     for s in ETFS:
         old = rd(f"px_{s}.csv")
         r = step(s, lambda s=s: S.etf(s))
         quote = None
         if r:
             old, quote = r[0], r[1]          # 分配で過去の調整値が変わるため丸ごと入れ替える
+            wr(f"raw_{s}.csv", ["date", "close"], freeze(rd(f"raw_{s}.csv"), r[2]))
+            splits += [[s, a, b] for a, b in r[3] if a >= START]
             wr(f"px_{s}.csv", ["date", "close"], old)
+        raw[s] = sorted(rd(f"raw_{s}.csv").items())
         if not old:
             px[s] = None
             continue
@@ -150,9 +166,10 @@ def main():
         "raw": {"vix": vix[last][1], "skew": skew[last], "cape": round(c_now, 2), "spx": spx[last]},
         "vix": {"date": vd, "high": high[vd], "s1": round(10 ** (mu + sd), 2), "s2": round(10 ** (mu + 2 * sd), 2), "event": event,
                 "events": [list(e) for e in ev]},
-        "px": px, "macd": gate, "cheap": cz, "hist": [[d, hist[d][0]] for d in keep],
+        "vixNow": {"date": live[0], "price": live[2]} if live else None, "splits": splits, "px": px, "macd": gate, "cheap": cz, "hist": [[d, hist[d][0]] for d in keep],
     }
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
+    (OUT.parent / "prices.json").write_text(json.dumps(raw, separators=(",", ":")))
     print(json.dumps({k: data[k] for k in ("asOf", "mri", "px", "macd", "cheap", "status")}, ensure_ascii=False, indent=1))
     print("VIX", {k: v for k, v in data["vix"].items() if k != "events"})
 

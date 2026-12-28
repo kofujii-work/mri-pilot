@@ -16,7 +16,7 @@
 2. Settings → Actions → General → Workflow permissions を「Read and write」にする。
 3. Settings → Pages → Deploy from a branch → `main` の `/docs` を選ぶ。
 4. Actions →「データ更新」→ Run workflow。緑になったら `https://<ユーザー名>.github.io/mri-pilot/` をスマホで開き、ホーム画面に追加。
-5. MRIの80以上/8以下、VIXイベント、MACDの停止/再開、取得失敗が変わるとIssueが立つ。リポジトリをWatchしておくとメールで届く。
+5. 知らせはIssue「お知らせ」「毎日のMRI報告」のコメントで@メンションとして届く（MRI 80以上/8以下、VIXイベントの発生と終了、MACDの停止と再開、2回続いた取得失敗、1日1回のMRI報告）。Watchは不要。止めたいときはそのIssueのUnsubscribe。
 
 無料プランのPagesは公開リポジトリが必要。株数や残高は端末のブラウザにだけ保存され、リポジトリには入らない。端末間の同期はないので、アプリの「バックアップ」を使う。
 
