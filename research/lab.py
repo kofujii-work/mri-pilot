@@ -57,6 +57,7 @@ class Mkt:
         st = np.asarray(starts, "i4"); ln = np.full(len(st), n, "i4") if np.isscalar(n) else np.asarray(n, "i4"); o = np.zeros(len(st), R); c = cfg(**k)
         L.batch(len(st), ptr(st), ptr(ln), ptr(s.lev[lev]), ptr(s.cash), ptr(s.gate[lev]), ptr(s.ev), ptr(s.mon), ptr(s.yr), C.byref(c), ptr(o)); return o
     def curve(s, a, n, lev=3, **k):
+        a, n = int(a), int(n)
         o = np.zeros(1, R); c = cfg(**k); v = np.zeros(n)
         L.sim(n, *(ptr(x[a:a + n].copy()) for x in (s.lev[lev], s.cash, s.gate[lev], s.ev, s.mon, s.yr)), C.byref(c), ptr(o), ptr(v)); return o[0], v
     def month_starts(s, frm=0): return np.array([i for i in range(1, len(s.days)) if s.mon[i] != s.mon[i - 1] and s.days[i] >= frm])
