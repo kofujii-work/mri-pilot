@@ -1,0 +1,37 @@
+Not all data described here may be shown on the data tab based on the user's request. Please see www.aqr.com for the full selection of available data.,,,,,,,,,,
+Data Sources,,,,,,,,,,
+,Data Type,,Universe,,Date Range,,,Source,,
+,Pricing data ,,Domestic,,192601–196706,,,CRSP,,
+,Pricing data ,,Domestic,,196707–199712,,,Merged CRSP/Compustat,,
+,Pricing data ,,Domestic,,199801–Present,,,Compustat/XpressFeed Global,,
+,Pricing data ,,International,,198101–Present,,,Compustat/XpressFeed Global,,
+,Accounting data,,Domestic,,192601–195005,,,Moody,,
+,Accounting data,,Global,,195006–Present,,,Compustat/XpressFeed Global,,
+,Risk free rate,,,,192601–198012,,,CRSP,,
+,Risk free rate,,,,198101–Present,,,Compustat/XpressFeed Global,,
+,Constituents of Aggregates,,,,,,,,,
+,Country List,,,,Code,Global,Global ex USA,Europe,North America,Pacific
+,Australia,,,,AUS,x,x,,,x
+,Austria,,,,AUT,x,x,x,,
+,Belgium,,,,BEL,x,x,x,,
+,Canada,,,,CAN,x,x,,x,
+,Switzerland,,,,CHE,x,x,x,,
+,Germany,,,,DEU,x,x,x,,
+,Denmark,,,,DNK,x,x,x,,
+,Spain,,,,ESP,x,x,x,,
+,Finland,,,,FIN,x,x,x,,
+,France,,,,FRA,x,x,x,,
+,United Kingdom,,,,GBR,x,x,x,,
+,Greece,,,,GRC,x,x,x,,
+,Hong Kong,,,,HKG,x,x,,,x
+,Ireland,,,,IRL,x,x,x,,
+,Israel,,,,ISR,x,x,x,,
+,Italy,,,,ITA,x,x,x,,
+,Japan,,,,JPN,x,x,,,x
+,Netherlands,,,,NLD,x,x,x,,
+,Norway,,,,NOR,x,x,x,,
+,New Zealand,,,,NZL,x,x,,,x
+,Portugal,,,,PRT,x,x,x,,
+,Singapore,,,,SGP,x,x,,,x
+,Sweden,,,,SWE,x,x,x,,
+,United States,,,,USA,x,,,x,
