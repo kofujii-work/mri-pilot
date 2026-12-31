@@ -59,7 +59,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;
 </section>
 <section id="test" hidden>
 <style>.bt{margin:14px 0 30px}.bt td b{font-size:16px}.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.key i{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:6px}</style>
-<h1 style="padding-top:22px;font-size:32px">下落は浅くなる。ただしITバブル崩壊では9割減</h1><p><a class="btn on" href="research.html" style="width:100%">詳しい検証を見る（税込み・全開始月・他の市場）</a></p><div id="bts"></div>
+<h1 style="padding-top:22px;font-size:32px">待機金を働かせたらどうなるか</h1><p>お金を動かさずに、2つの方法を同じ売買ルールで並べて記録しています。違いは待機金の中身だけです。</p><p><a class="btn on" href="guide.html" style="width:100%">候補の方法をくわしく見る（始め方・買い直し・入金）</a></p>
+<div class="row" id="ppB"></div><p class="s" id="ppT" style="min-height:1.5em"></p><svg id="pp" width="100%" height="230" role="img" aria-label="今の方法と候補の仮想の成績"></svg><div id="ppS"></div>
+<h1 style="margin-top:46px;font-size:32px">今の方法は、下落が浅くなる。ただしITバブル崩壊では9割減</h1><p><a class="btn on" href="research.html" style="width:100%">詳しい検証を見る（税込み・全開始月・他の市場）</a></p><div id="bts"></div>
 <p class="s">手数料と税を含めた、今の設定（±15）での手取りです。2000年からの分は、ナスダック100の日々の値動きを3倍し、経費と借入コストを引いた推計です。イベントの買いは、始まりを確認した翌営業日に1回だけ行う前提です。過去の結果で、将来を示すものではありません。</p>
 </section>
 <section id="rules" hidden>
@@ -167,7 +169,7 @@ addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)retu
   if(b.id==='undo'){const l=S.log.pop();if(l?.prev){const q=JSON.parse(l.prev);S.k=q.k;S.c=q.c;if(l.sd)S.sd=S.sd.filter(x=>x!==l.sd)}rec();save();fill();draw()}
   if(b.id==='exp'){$('bk').value=JSON.stringify(S);try{await navigator.clipboard.writeText($('bk').value);$('bkm').textContent='コピーしました'}catch{$('bk').select();$('bkm').textContent='下の文字を選んでコピーしてください'}}
   if(b.id==='imp'){try{const o=JSON.parse($('bk').value);if(!o.k||!o.c)throw 0;const n=fix(o);n.k.sym=n.k.sym==='SOXL'?'SOXL':'TQQQ';for(const f of['qty','avg','cash','dep'])n.k[f]=N(n.k[f]);for(const f of['cash','TQQQ','GLDM','EDV'])n.c[f]=N(n.c[f]);n.fx=N(n.fx);if(!Array.isArray(n.c.doneSyms))n.c.doneSyms=[];S=n;S.k.C=o.k.C>=0?+o.k.C:null;S.c.C=o.c.C>=0?+o.c.C:null;if(S.k.C==null&&S.c.C==null)S.h=[];rec();save();fill();draw();$('bkm').textContent='復元しました'}catch{$('bkm').textContent='内容を読み取れません'}}
-  if(b.dataset.r){range=+b.dataset.r;chart()}
+  if(b.dataset.pp){ppk=b.dataset.pp;paper()}if(b.dataset.r){range=+b.dataset.r;chart()}
 });
 for(const i in F)$(i).addEventListener('input',()=>{const[a,b]=F[i],v=$(i).value,set=()=>S[a][b]=b==='sym'?v:/qty|^(TQQQ|GLDM|EDV)$/.test(b)&&a!=='p'?Math.floor(N(v)):N(v);if(a==='p'){set();S.pd=today()}else neutral(a,set);if(b==='sym')recForm();rec();save();draw()});
 function recForm(){const t=$('r_t').value,a=$('r_a').value,tr=t==='buy'||t==='sell',o=$('r_s').value,ss=a==='k'?[S.k.sym]:['TQQQ','GLDM','EDV'];$('r_s').innerHTML=ss.map(s=>`<option>${s}</option>`).join('');if(ss.includes(o))$('r_s').value=o;
@@ -205,6 +207,18 @@ function chart(){
   el.onpointermove=el.onpointerdown=e=>{const x=e.clientX-el.getBoundingClientRect().left;let b=h[0];for(const p of h)if(Math.abs(X(p[0])-x)<Math.abs(X(b[0])-x))b=p;$('tip').textContent=`${dt(b[0])}　MRI ${b[1].toFixed(1)}`;const c=$('cur');c.setAttribute('x1',X(b[0]));c.setAttribute('x2',X(b[0]));c.setAttribute('visibility','visible')};
   $('evn').textContent=M.vix.events.length;$('evs').innerHTML='<table><tr><th>開始</th><th>終了</th></tr>'+M.vix.events.slice().reverse().map(e=>`<tr><td>${dt(e[0])}</td><td>${e[1]?dt(e[1]):'継続中'}</td></tr>`).join('')+'</table>';
 }
+let Q=null,ppk='live';
+const PN=['今の方法','候補','NASDAQ100'],PD=['TQQQ＋現金','TQQQ＋金＋トレンド','そのまま保有'],PC=['var(--ink)','var(--red)','light-dark(#3a66c9,#8fb0ff)'];
+function paper(){
+  if(!Q||!Q.sets[ppk])return;const z=Q.sets[ppk],c=z.curve,l=c.at(-1),el=$('pp'),W=el.clientWidth,f=v=>(v<-.004?'−':v>.004?'+':'')+Math.abs(v).toFixed(1)+'%',pc=x=>Math.round((x||0)*100)+'%';
+  $('ppB').innerHTML=[['live','記録開始から'],['back','2023年9月から']].map(([k,t])=>`<button data-pp="${k}" class="${k===ppk?'on':''}">${t}</button>`).join('');
+  $('ppT').textContent=c.length<2?`${dt(z.start)}に記録を始めました。次の取引日から線になります。`:`${dt(z.start)}から${dt(l[0])}まで`;
+  const a=z.now[0],b=z.now[1],note=(n,g)=>`<div class="acct"><span class="s">${n}のいま</span><div>${n==='候補'?`TQQQ ${pc(g.TQQQ)}　金 ${pc(g.GLDM)}　トレンド ${pc(g.AHLT)}`:`TQQQ ${pc(g.TQQQ)}　現金 ${pc(g.BIL)}`}</div><small>${g.pend?E(g.pend)+'の売買を待っています':'許容範囲の中か、条件待ち。売買はありません'}</small></div>`;
+  $('ppS').innerHTML=`<table><tr><th>方法</th><th>損益</th><th>最大下落</th></tr>${PN.map((n,i)=>`<tr><td><i style="display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:6px;background:${PC[i]}"></i><b>${n}</b><br><small>${PD[i]}</small></td><td><b>${f(l[i+1])}</b></td><td>${f(z.dd[i])}</td></tr>`).join('')}</table>`+note('今の方法',a)+note('候補',b)+(z.log[1].length||z.log[0].length?`<details><summary>これまでの売買</summary>${[0,1].map(i=>`<p><b>${PN[i]}</b><br>${z.log[i].map(x=>dt(x[0])+' '+E(x[1])).join('<br>')||'なし'}</p>`).join('')}</details>`:'')+`<p class="s">${ppk==='back'?'<b>過去の計算です。</b>金が大きく上がった時期を含むため、候補に有利に出ています。':'ここが本当の試験です。記録を始めた後の成績なので、後から有利に作れません。'}ドル建て、手数料込み、税引き前。トレンドは、リキッド・トレンドと同じ運用会社の米国ETF（AHLT）で代用しています。</p>`;
+  if(c.length<2||!W){el.style.display=c.length<2?'none':'';el.innerHTML='';return}el.style.display='';const w=el.clientWidth,HH=230,R=54,v=c.flatMap(p=>p.slice(1)).concat(0);let lo=Math.min(...v),hi=Math.max(...v);const pad=(hi-lo||1)*.06;lo-=pad;hi+=pad;const x0=tm(c[0][0]),x1=tm(l[0]),X=d=>(tm(d)-x0)/(x1-x0)*(w-R),Y=y=>8+(hi-y)/(hi-lo)*(HH-34),st=[.5,1,2,5,10,20,50,100,200,500].find(q=>(hi-lo)/q<=5)||1000;let g='';
+  for(let y=Math.ceil(lo/st)*st;y<=hi;y+=st)g+=`<line x1="0" x2="${w-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(${Math.abs(y)<1e-9?'--sub':'--line'})"/><text x="${w}" y="${Y(y)+4}" text-anchor="end" font-size="13" fill="var(--sub)">${y>0?'+':''}${+y.toFixed(1)}%</text>`;
+  el.innerHTML=g+[2,0,1].map(i=>`<path d="M${c.map(p=>X(p[0]).toFixed(1)+' '+Y(p[i+1]).toFixed(1)).join('L')}" fill="none" stroke="${PC[i]}" stroke-width="${i===2?1.6:2.6}"/>`).join('')+`<text x="0" y="${HH-4}" font-size="13" fill="var(--sub)">${dt(c[0][0])}</text><text x="${w-R}" y="${HH-4}" text-anchor="end" font-size="13" fill="var(--sub)">${dt(l[0])}</text>`;
+  el.onpointerdown=el.onpointermove=e=>{const x=e.clientX-el.getBoundingClientRect().left;let b=c[0];for(const p of c)if(Math.abs(X(p[0])-x)<Math.abs(X(b[0])-x))b=p;$('ppT').textContent=`${dt(b[0])}　今の方法 ${f(b[1])}　候補 ${f(b[2])}　NASDAQ ${f(b[3])}`}}
 const CO={kinko:'var(--red)',rebal:'var(--ink)',hold:'light-dark(#9a9a9a,#888)',ndx:'light-dark(#3a66c9,#8fb0ff)'};
 function tests(){
   if(!B)return;$('bts').innerHTML=B.map((b,i)=>`<h2>${b.title}</h2><p class="s">${b.note}。${dt(b.end)}まで。開始時を1とした倍率（縦軸は対数）</p><svg id="b${i}" width="100%" height="230" role="img" aria-label="${b.title}の資産の推移"></svg><div class="key">${b.runs.map(r=>`<span><i style="background:${CO[r.k]}"></i>${r.label}</span>`).join('')}</div><div class="bt"><table><tr><th>方法</th><th>倍率</th><th>年率</th><th>最大下落</th><th>回復まで</th></tr>${b.runs.map(r=>`<tr><td>${r.label}</td><td>${r.x}</td><td>${r.cagr}%</td><td><b>${r.dd<=-99.9?"ほぼ全損":r.dd+"%"}</b></td><td>${r.underYears}年</td></tr>`).join('')}</table></div>`).join('');
@@ -214,10 +228,10 @@ function tests(){
 }
 $('rl').innerHTML=[['原典','対象資産と待機金を50:50に保つ'],['変更','入金は、入金後に50%へ届く分だけ対象資産を買い、残りは待機金に置く。月足MACDが停止中なら全額を待機金へ。原典は「半分をすぐ対象資産へ」'],['原典','上がったら50:50まで売る。ただし平均取得単価を上回っているときだけ'],['原典','下がったら50:50まで買う。平均取得単価を下回り、月1回まで、月足MACDが止めていないときだけ'],['原典','VIXイベント中は平均取得単価を無視して50:50まで買う'],['原典','長期の目標はTQQQ 60%、GLDM 30%、EDV 10%。割高なら超過分の1/4、1/2、全部を売る（+1σ、+2σ、+3σ）'],['添付のみ','買い強度は「50%を引いて2倍し、3乗」。係数はTQQQ 0.075、GLDM 0.018、EDV 0.004。Xの元投稿は確認できていません'],['補った','50:50から15ポイントを超えてずれるまで動かない（35%未満か65%超）。原典に数字がないため、検証で決めた'],['補った','MACDは前月までの確定値で判定。陰ヒストグラムが拡大中なら停止、縮小で再開。陽ならMACD線が下がった月は停止'],['補った','長期の目標比率は、待機金を含む全体に対する割合として計算'],['未実装','VIXイベントの「底」の判定。原典の有料部分にあるため']].map(([a,b])=>`<div><span class="${a==='原典'?'':'x'}">${a}</span>${b}</div>`).join('');
 const views=['today','assets','chart','test','rules'];
-function go(){const h=views.includes(location.hash.slice(1))?location.hash.slice(1):'today';views.forEach(v=>$(v).hidden=v!==h);document.querySelectorAll('nav a').forEach(a=>{const o=a.hash==='#'+h;a.classList.toggle('on',o);o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});scrollTo(0,0);if(h==='chart')chart();if(h==='test')tests();if(h==='assets'&&M)pl()}
-addEventListener('hashchange',go);const ro=new ResizeObserver(()=>{if(!$('assets').hidden&&M)pl();if(!$('chart').hidden)chart();if(!$('test').hidden)tests()});ro.observe(document.querySelector('main').parentNode);
+function go(){const h=views.includes(location.hash.slice(1))?location.hash.slice(1):'today';views.forEach(v=>$(v).hidden=v!==h);document.querySelectorAll('nav a').forEach(a=>{const o=a.hash==='#'+h;a.classList.toggle('on',o);o?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});scrollTo(0,0);if(h==='chart')chart();if(h==='test'){paper();tests()};if(h==='assets'&&M)pl()}
+addEventListener('hashchange',go);const ro=new ResizeObserver(()=>{if(!$('assets').hidden&&M)pl();if(!$('chart').hidden)chart();if(!$('test').hidden){paper();tests()}});ro.observe(document.querySelector('main').parentNode);
 const load=async()=>{try{const r=await fetch('data/market.json',{cache:'no-store'});if(!r.ok)throw 0;M=await r.json();try{const q=await fetch('data/prices.json',{cache:'no-store'});if(q.ok)H=await q.json()}catch{}if(S.pd!==today())S.p={};rec();save();document.querySelectorAll('#assets input,#assets select').forEach(e=>e.disabled=false);fill();draw();if(!$('chart').hidden)chart()}catch{$('asof').textContent='';$('verdict').textContent='データを読めません';$('vwhy').textContent='通信を確かめて、開き直してください。'}};
-document.querySelectorAll('#assets input,#assets select').forEach(e=>e.disabled=true);recForm();fill();go();load();fetch('data/backtest.json').then(r=>r.json()).then(j=>{B=j;if(!$('test').hidden)tests()}).catch(()=>{});
+document.querySelectorAll('#assets input,#assets select').forEach(e=>e.disabled=true);recForm();fill();go();load();fetch('data/paper.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{Q=j;if(!$('test').hidden)paper()}).catch(()=>{});fetch('data/backtest.json').then(r=>r.json()).then(j=>{B=j;if(!$('test').hidden)tests()}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>待機金を働かせる方法</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0b0b0b,#f4f4f4);--sub:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#d9d9d9,#333);--soft:light-dark(#f0f0f0,#1f1f1f);--red:light-dark(#e4002b,#ff4d66);--redbg:#d10027;--gray:light-dark(#9a9a9a,#888)}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 Archivo,"Hiragino Sans","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:max(16px,env(safe-area-inset-top)) 16px 70px}a{color:inherit}
+h1{font-size:clamp(30px,8.6vw,44px);line-height:1.25;margin:14px 0;text-wrap:balance}h2{font-size:23px;line-height:1.35;border-top:4px solid var(--ink);padding-top:12px;margin:52px 0 10px;text-wrap:balance;scroll-margin-top:10px}h3{font-size:17px;margin:24px 0 4px;line-height:1.4}
+p{margin:10px 0}.s{font-size:13px;color:var(--sub);line-height:1.6}ul,ol{padding-left:1.3em;margin:10px 0}li{margin:7px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;line-height:1.5}th,td{text-align:right;padding:9px 3px;border-bottom:1px solid var(--line);vertical-align:top}th:first-child,td:first-child{text-align:left}th{color:var(--sub);font-size:13px;font-weight:600}.l td,.l th{text-align:left;padding-right:8px}tr.me td{font-weight:800}th,.l td:first-child{white-space:nowrap}.l td:first-child:nth-last-child(2){white-space:normal}
+.toc{display:grid;gap:0;margin:18px 0}.toc a{min-height:44px;display:flex;align-items:center;border-bottom:1px solid var(--line);font-weight:700;text-decoration:none}
+.mix{display:flex;height:64px;margin:14px 0 6px;font-weight:700;font-size:14px}.mix i{font-style:normal;display:flex;align-items:center;padding-left:10px;line-height:1.25}.mix .a{background:var(--ink);color:var(--bg);width:50%}.mix .b{background:var(--redbg);color:#fff;width:25%}.mix .c{background:light-dark(#9a9a9a,#777);color:#000;width:25%}
+.box{border:2px solid var(--ink);padding:14px;margin:14px 0}.box.w{border-color:var(--red)}.big{font-size:20px;font-weight:800;line-height:1.5}
+label{display:block;font-size:14px;color:var(--sub)}input{font:inherit;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--sub);background:var(--bg);color:var(--ink);border-radius:0;margin-top:2px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}svg text{font-family:inherit}
+</style></head><body><main>
+<a href="./#test">← アプリに戻る</a>
+<h1>TQQQは今のまま。待機金を、金とトレンド追随に替える</h1>
+<div class="mix"><i class="a">TQQQ<br>50%</i><i class="b">金<br>25%</i><i class="c">トレンド<br>25%</i></div>
+<p>TQQQを売り買いする合図は、今の待機金均衡法と同じです。変わるのは、出番を待つお金の置き場所だけです。</p>
+<p>狙いは<b>10年単位で運が悪かったときの成績を良くすること</b>です。暴落で減らなくする方法ではありません。過去の計算では、最大で約87%減っています。</p>
+<nav class="toc" aria-label="目次"><a href="#calc">いくら買うか計算する</a><a href="#start">始め方</a><a href="#when">いつ買い直すか</a><a href="#money">新しい資金の入れ方</a><a href="#trend">トレンド追随とは何か</a><a href="#crash">暴落したときの動き方</a><a href="#proof">成績と、信用しすぎないための注意</a></nav>
+
+<h2 id="calc">いくら買うか計算する</h2>
+<p>今の評価額を円で入れてください。売らずに比率へ近づける買い方を出します。</p>
+<div class="g2"><label>TQQQ<input id="q" inputmode="numeric"></label><label>使っていない現金<input id="c" inputmode="numeric"></label><label>金<input id="g" inputmode="numeric" value="0"></label><label>トレンド<input id="t" inputmode="numeric" value="0"></label></div>
+<div class="box" id="out" role="status"></div>
+<p class="s" id="pre"></p>
+
+<h2 id="start">始め方</h2>
+<h3>すでにTQQQを半分持っている場合</h3>
+<ol><li>TQQQには触らない。</li><li>待機金を半分ずつ、金とトレンドの投資信託に替える。</li><li>それ以降は、アプリの合図が出るまで待つ。</li></ol>
+<p>例: 全部で100万円なら、TQQQ 50万円はそのまま。待機金50万円を、金25万円、トレンド25万円にします。</p>
+<h3>全額が現金から始める場合</h3><p>初日にTQQQ 50%、金25%、トレンド25%を買います。</p>
+<h3>一度に替えるか、分けるか</h3>
+<p>過去のすべての月で試すと、<b>TQQQを半分持っている人が待機金を分けて替えても、得はしませんでした</b>。全額現金から始める人は、12か月に分けると1年後の悪い場合が少し軽くなり、代わりに普通の場合の利益が減りました。</p>
+<table><tr><th>1年後（1.00＝元本）</th><th>普通</th><th>悪い1割</th></tr><tr><td>半分保有・一度に替える</td><td>1.18</td><td>0.75</td></tr><tr><td>半分保有・12か月に分ける</td><td>1.19</td><td>0.68</td></tr><tr><td>全額現金・一度に買う</td><td>1.18</td><td>0.75</td></tr><tr><td>全額現金・12か月に分ける</td><td>1.12</td><td>0.88</td></tr></table>
+<h3>買う商品</h3>
+<table class="l"><tr><th>役割</th><th>商品</th><th>買う単位と費用</th></tr>
+<tr><td>TQQQ</td><td>NASDAQ100の1日の値動きの3倍を狙う米国ETF</td><td>1株から<span id="px"></span>。売買ごとに0.495%（上限22ドル）</td></tr>
+<tr><td>金</td><td><a href="https://www.sbiam.co.jp/fund/memo/sa_202306080A.html">SBI・iシェアーズ・ゴールドファンド（為替ヘッジなし）</a></td><td>原則100円から。購入0円、保有中は年0.1838%程度</td></tr>
+<tr><td>トレンド</td><td><a href="https://go.sbisec.co.jp/prd/fund/sbi_man/liquidtrend.html">SBI-Man リキッド・トレンド・ファンド</a></td><td>原則100円から。保有中は年0.998%程度</td></tr></table>
+<p class="s">リキッド・トレンドの商品ページには、購入時手数料の上限3.3%という記載があります。SBI証券は2019年12月から全投信の販売手数料を無料にしていますが、注文画面で0円かを必ず確認してください。最低金額も同じ画面で確認できます。</p>
+<div class="box w"><b>待機金がドルの場合</b><p>この2本は円で買います。ドルを円に替えると為替の費用がかかり、為替の利益は雑所得になることがあります。手持ちのドルはTQQQの買い増し用に残し、これから入れる円で金とトレンドを買う方法なら、両替が要りません。</p></div>
+
+<h2 id="when">いつ買い直すか</h2>
+<p>合図は4つです。1〜3はアプリの「今日」に出る合図と同じで、4だけが新しい作業です。</p>
+<table class="l"><tr><th></th><th>合図</th><th>やること</th></tr>
+<tr><td><b>1</b></td><td><b>増えすぎた</b><br>TQQQが65%を超え、買値の平均より高い</td><td>TQQQを50%まで売り、金とトレンドの足りないほうへ</td></tr>
+<tr><td><b>2</b></td><td><b>減りすぎた</b><br>TQQQが35%を下回り、買値の平均より安く、月足MACDが停止中でない</td><td>金とトレンドを売り、TQQQを50%まで買う。月1回まで</td></tr>
+<tr><td><b>3</b></td><td><b>VIXイベント</b></td><td>TQQQが50%未満なら、50%まで買う</td></tr>
+<tr><td><b>4</b></td><td><b>年の初め</b><br>待機部分の中で、金とトレンドの割合が45〜55%から外れている</td><td>その2本だけを半分ずつに戻す。TQQQは触らない</td></tr></table>
+<div class="box w"><b>実際に替えた場合の、アプリへの入れ方</b><p>アプリの「今日」は、まだ金とトレンドの保有を数えられません。待機金を0にすると、「TQQQを売る」という<b>間違った合図</b>が出ます。</p><p>「資産」の<b>待機金の欄に、金・トレンド・現金の合計をドルで</b>入れてください。月に1回と、大きく動いた日に直せば足ります。この欄を直した分は、損益に含まれません。</p></div>
+<p><b>それ以外の日は何もしません。</b>過去の計算では、売買は年1〜2回でした。</p>
+<h3>100万円で始めた場合の例</h3>
+<table class="l"><tr><th>起きたこと</th><th>売買</th></tr><tr><td>TQQQだけが86%上がる<br><small>50万円→93万円、全体の65%</small></td><td>TQQQを約21.5万円売り、金とトレンドを約10.7万円ずつ買う</td></tr><tr><td>TQQQだけが46%下がる<br><small>50万円→27万円、全体の35%</small></td><td>金とトレンドを約5.8万円ずつ売り、TQQQを約11.5万円買う</td></tr></table>
+<p class="s">税と手数料を除いた概算です。金とトレンドも動くので、実際の境目は変わります。</p>
+<h3>なぜもっと頻繁に戻さないのか</h3>
+<p>レバレッジ商品を下げ相場で何度も買い足すと、傷が深くなるからです。MACDなどの条件を付けずに戻した場合、回数を増やすほど成績が下がりました。</p>
+<table><tr><th>戻し方（候補）</th><th>10年の普通</th><th>10年の悪い1割</th></tr><tr><td>毎月</td><td>15.2%</td><td>1.6%</td></tr><tr><td>±15だけで判断（条件なし）</td><td>16.3%</td><td>1.4%</td></tr><tr><td>年1回</td><td>18.4%</td><td>5.7%</td></tr><tr class="me"><td>アプリの条件つき±15</td><td>18.3%</td><td>6.4%</td></tr></table>
+<p>年1回とアプリの条件つきは、ほぼ同じ成績です。合図をアプリに任せられるので、条件つきのほうを採用しています。</p>
+
+<h2 id="money">新しい資金の入れ方</h2>
+<div class="big">売らずに、足りないものを買う。</div>
+<ol><li>入金した後の合計を出す。</li><li>TQQQが50%に届いていなければ、届く分だけ買う。</li><li>残りを、金とトレンドの少ないほうから買う。</li><li>月足MACDが停止中なら、TQQQは買わず、全額を金とトレンドへ。</li></ol>
+<h3>毎月10万円を入れる例</h3><p class="s">月足MACDが停止中でない月の場合です。</p>
+<table><tr><th></th><th>入金前</th><th>買う額</th><th>入金後</th></tr><tr><td>TQQQ</td><td>48万円</td><td>7万円</td><td>55万円</td></tr><tr><td>金</td><td>27万円</td><td>0.5万円</td><td>27.5万円</td></tr><tr><td>トレンド</td><td>25万円</td><td>2.5万円</td><td>27.5万円</td></tr><tr class="me"><td>合計</td><td>100万円</td><td>10万円</td><td>110万円</td></tr></table>
+<p>TQQQは1株単位なので、端数は金とトレンドに回します。上の計算機に入れれば、毎月の配分がすぐ出ます。</p>
+<p>「いつも50:25:25で買う」方法でも成績はほとんど変わりませんでした。面倒なら固定でもかまいません。大事なのは、入金を続けることと、売る回数を増やさないことです。</p>
+<table><tr><th>毎月10万円（1.00＝入れた額）</th><th>今の方法</th><th>候補</th></tr><tr><td>10年後の普通</td><td>2.56</td><td>2.73</td></tr><tr><td>10年後の悪い1割</td><td>1.34</td><td>1.49</td></tr><tr><td>20年後の普通</td><td>5.55</td><td>6.26</td></tr><tr><td>20年後の悪い1割</td><td>3.97</td><td>4.56</td></tr></table>
+
+<h2 id="trend">トレンド追随とは何か</h2>
+<div class="big">上がっているものを買い、下がっているものを売る。予想はしない。</div>
+<svg id="tr" viewBox="0 0 360 170" width="100%" role="img" aria-label="上昇中は買い持ち、下落中は売り持ちで利益を狙い、行き来する相場では損をする"></svg>
+<p>移動平均という「最近の平均価格」より今の価格が上なら買い、下なら売りから入ります。先物を使うので、<b>下がっている市場でも利益を狙えます</b>。判断はすべてコンピューターが行います。</p>
+<p>リキッド・トレンドは、運用開始時で26の市場に分けて投資しています。債券7、通貨7、株価指数7、商品5です。1年の値動きの大きさは15%ほどを目標にしています。</p>
+<h3>なぜ利益が出ると考えられるのか</h3>
+<p>良い材料も悪い材料も、価格にすぐには織り込まれず、人は遅れて同じ方向に動きがちです。大きな変化ほど何か月も続きます。その途中に乗る方法です。</p>
+<h3>得意な年と、苦手な年</h3>
+<table><tr><th>時期</th><th>NASDAQ100</th><th>トレンド</th><th>金</th></tr><tr><td>2022年（インフレ、金利上昇）</td><td>−32.6%</td><td><b>+23.0%</b></td><td>−0.8%</td></tr><tr><td>2020年2〜3月（コロナ）</td><td>−12.9%</td><td>+4.8%</td><td>−0.9%</td></tr><tr><td>2025年2〜4月（急落と急反発）</td><td>−8.8%</td><td><b>−5.4%</b></td><td>+17.5%</td></tr><tr><td>2018年10〜12月</td><td>−16.7%</td><td>−2.1%</td><td>+7.5%</td></tr><tr><td>2015〜2019年の5年間</td><td>+115.8%</td><td><b>−2.5%</b></td><td>+25.8%</td></tr></table>
+<p class="s">トレンドは、米国で実際に売られている同種のファンド最大9本の平均（費用込み）です。</p>
+<ul><li><b>得意:</b> 数か月続く大きな動き。長い下げ相場でも利益が出ることがあります。</li><li><b>苦手:</b> 上下を繰り返す相場と、急な反転。数日で起きる暴落は防げません。</li></ul>
+<div class="box w"><b>いちばんつらいのは、何年も増えないこと</b><p>同種のファンドの平均では、高値を取り戻すまで最長71か月（約6年）かかりました。株が上がり続ける中で、これだけが増えない時期です。ここでやめると、次の下げ相場で助けになりません。</p></div>
+<h3>このファンドの注意点</h3>
+<ul><li>2024年8月に始まったばかりで、実績は2年あまりです。</li><li>2025年1〜7月の決算期は、−12.99%でした。その次の期は+34.92%です。</li><li>公表されている1998年からの高い成績は、今のモデルを過去に当てはめた計算です。この検証では使わず、同種ファンドの実績に近い「金利＋年3.5%」に下げて計算しました。</li><li>運用期間は2034年7月12日までの予定です。延びることも、早く終わることもあります。</li><li>NISAの対象外です。</li></ul>
+
+<h2 id="crash">暴落したときの動き方</h2>
+<p>今の方法と違い、待機金が現金ではありません。TQQQを買うまでに時間がかかります。</p>
+<ol><li><b>合図が出た日:</b> 金とトレンドの、25%を超えた分から売る注文を出す。</li><li><b>5〜7営業日目から:</b> 代金が円で入る（金は5営業日目から、トレンドは7営業日目から）。</li><li><b>その後:</b> ドルに替えて、TQQQを買う。</li></ol>
+<p>この待ち時間は、上の成績にすでに含めています（8営業日）。すぐ買えた場合と比べて、10年の年率は19.6%から18.3%に下がりました。15営業日待っても18.6%で、それ以上は悪くなりませんでした。</p>
+<p><b>待つのが不安なら</b>、待機部分の一部を現金で残す方法もあります。その分、今の方法に近い成績になります。</p>
+
+<h2 id="proof">成績と、信用しすぎないための注意</h2>
+<table><tr><th>10年間・年率</th><th>今の方法</th><th>候補</th></tr><tr><td>普通（中央値）</td><td>18.2%</td><td>18.3%</td></tr><tr class="me"><td>悪い1割</td><td>2.9%</td><td>6.4%</td></tr><tr><td>最悪</td><td>−12.9%</td><td>−10.6%</td></tr><tr><td>候補が勝った割合</td><td></td><td>56%</td></tr></table>
+<p><b>普通の10年では差がありません。</b>良くなるのは悪い10年です。20年では年率の中央値が15.0%から16.1%になり、74%の開始月で候補が勝ちました。</p>
+<ul><li><b>暴落は防げません。</b>過去の計算で、候補の最大下落は約87%です。</li><li><b>シャープレシオは普通のNASDAQ100に勝てていません。</b>2006年以降は候補0.70、NASDAQ100は0.74です。</li><li><b>NASDAQが伸びなければ、利点は消えます。</b></li><li><b>金の高騰に助けられた面があります。</b>これから同じように上がるとは限りません。</li><li><b>この組み合わせは、30通りを試した後に選んだものです。</b>だからこそ、アプリで、選んだ後の成績を記録しています。</li></ul>
+<p>最初の1〜2年の勝ち負けは、ほとんど偶然です。続けるかどうかは成績よりも、「何年も増えない部分があっても持ち続けられるか」で考えるほうが、あとで後悔しにくくなります。</p>
+<p class="s">1987年2月〜2026年12月、ドル建て、日本の税20.315%と手数料を差し引いた手取りです。トレンドは学術データの形に、同種ファンド並みの利益をあてはめた推計です。過去の計算で、将来を約束するものではありません。投資助言ではありません。</p>
+<p class="s">出どころ: <a href="https://www.sbiam.co.jp/fund/pdf/89311248_manriquid_seikyuu_202610.pdf">リキッド・トレンド目論見書</a>、<a href="https://go.sbisec.co.jp/prd/fund/sbi_man/liquidtrend.html">SBI証券の商品ページ</a>、<a href="https://www.sbiam.co.jp/fund/memo/sa_202306080A.html">ゴールドファンドの申込メモ</a>、<a href="https://www.nikkei.com/article/DGXLRSP524706_U9A201C1000000/">SBI証券の手数料無料化</a>、<a href="https://www.aqr.com/Insights/Datasets/Time-Series-Momentum-Factors-Monthly">AQRのトレンドデータ</a></p>
+</main><script>{
+const $=i=>document.getElementById(i),N=v=>{const n=parseFloat(String(v??'').normalize('NFKC').replace(/[,¥円\s]/g,''));return isFinite(n)&&n>0?n:0},Y=v=>Math.round(v).toLocaleString()+'円';
+let M=null,fx=0;
+function calc(){
+  const q=N($('q').value),c=N($('c').value),g=N($('g').value),t=N($('t').value),A=q+c+g+t,o=$('out');if(!A){o.innerHTML='TQQQと現金を入れると、ここに買う金額が出ます。';return}
+  const bl=M?M.macd.TQQQ.blocked:false,p=M&&fx?M.px.TQQQ.price*fx:0;let T=(bl&&q>0)?0:Math.min(c,Math.max(0,A/2-q)),n=0;if(p){n=Math.floor(T/p);T=n*p}
+  const r=c-T,R=g+t+r;let G=Math.max(0,Math.min(r,R/2-g)),K=r-G;const w=v=>(v/A*100).toFixed(0)+'%';
+  let s=`<div class="big">TQQQ ${T?(p?n+'株（約'+Y(T)+'）':Y(T)):'買わない'}<br>金 ${G>=100?Y(G):'買わない'}<br>トレンド ${K>=100?Y(K):'買わない'}</div><p class="s">買った後の割合: TQQQ ${w(q+T)}、金 ${w(g+G)}、トレンド ${w(t+K)}</p>`;
+  if(bl&&q>0)s+='<p class="s">月足MACDが買い停止中なので、TQQQは買わない計算です。</p>';
+  const x=(q+T)/A;if(x>.65)s+='<p><b>TQQQが65%を超えています。</b>買値の平均より高ければ、50%まで売る合図です。</p>';else if(q>0&&x<.35)s+='<p><b>TQQQが35%を下回っています。</b>「いつ買い直すか」の2の条件を確認してください。</p>';
+  o.innerHTML=s}
+for(const i of['q','c','g','t'])$(i).addEventListener('input',calc);
+let S=null;try{S=JSON.parse(localStorage.getItem('kurotori.v1'))}catch{}
+fetch('data/market.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{M=j;fx=N(S?.fx);const p=j.px.TQQQ.price;$('px').textContent=fx?`（約${Math.round(p*fx).toLocaleString()}円）`:`（約${p.toFixed(0)}ドル）`;
+  const k=S?.k;if(k&&k.sym==='TQQQ'&&fx&&(k.qty||k.cash)){$('q').value=Math.round(k.qty*p*fx).toLocaleString();$('c').value=Math.round(k.cash*fx).toLocaleString();$('pre').textContent='アプリに記録した株数、待機金、為替から入れました。書き換えてもアプリの記録は変わりません。'}else $('pre').textContent=k?.qty&&!fx?'アプリの「資産」に為替を入れると、ここに自動で入り、株数も出ます。':'入れた数字は、この画面の外に送られません。';calc()}).catch(calc);
+calc();
+// 図: 上昇→買い、下落→売り、往復→損
+const P=[[0,118],[14,108],[26,112],[40,88],[54,92],[70,62],[84,66],[102,34],[118,30],[130,42],[144,38],[160,70],[174,64],[190,98],[204,92],[222,128],[236,126],[248,106],[260,122],[272,102],[284,120],[296,104],[308,121],[320,103],[334,119],[348,106]],z=(a,b)=>P.filter(p=>p[0]>=a&&p[0]<=b).map(p=>p.join(' ')).join('L');
+$('tr').innerHTML=`<path d="M${z(0,118)}" stroke="var(--ink)"/><path d="M${z(118,236)}" stroke="var(--red)"/><path d="M${z(236,360)}" stroke="var(--gray)"/>`.replace(/<path/g,'<path fill="none" stroke-width="3.5" stroke-linejoin="round"')+[[4,'買いで利益','--ink'],[136,'売りで利益','--red'],[258,'往復で損','--sub']].map(([x,t,c])=>`<text x="${x}" y="160" font-size="15" font-weight="700" fill="var(${c})">${t}</text>`).join('');
+}</script></body></html>
