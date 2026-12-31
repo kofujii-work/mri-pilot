@@ -24,7 +24,7 @@ double run(int n,const double*r,const double*cash,const signed char*gate,const i
         if(pend==1){double t=tot(&s);for(int k=0;k<K;k++)if(s.q[k]>w[k]*t)sell(&s,k,s.q[k]-w[k]*t);pend=2;}
         else if(--left<=0){ fillup(&s,w,s.cash,7,0); pend=0; if(kind==1)bought=-1;if(kind==2)bought=mon[i];if(kind==3)fired=pe; } }
       if(nm&&done<ramp){done++;double z[K],c=(double)done/ramp;for(int k=0;k<K;k++)z[k]=W[k]*((k==0&&ramp0)?1:c);fillup(&s,z,s.cash,7,1);}
-      if(nm&&contrib>0&&!pend){ s.cash+=contrib;*paid+=contrib; if(depmode==1){for(int k=0;k<K;k++)buy(&s,k,contrib*W[k]);} else { int m=(depmode==2&&gate[i])?6:7; fillup(&s,w,contrib,m,0); if(s.cash>contrib*.02&&done>=ramp){double c=s.cash;buy(&s,1,c/2);buy(&s,2,s.cash);} } }
+      if(nm&&contrib>0&&!pend){ s.cash+=contrib;*paid+=contrib; if(depmode==1){for(int k=0;k<K;k++)buy(&s,k,contrib*W[k]);} else { int m=(depmode==2&&gate[i])?6:7; fillup(&s,w,contrib,m,0); if(W[1]+W[2]>0&&s.cash>contrib*.02&&done>=ramp){double c=s.cash;buy(&s,1,c/2);buy(&s,2,s.cash);} } }
       else if(nm&&contrib>0){s.cash+=contrib;*paid+=contrib;} }
     double t=tot(&s),x=s.q[0]/t,avg=s.q[0]>0?s.bas[0]/(s.q[0]/px):0; curve[i]=t;
     if(!pend&&done>=ramp&&i){ int go=0; double m=0;for(int k=0;k<K;k++)m=fmax(m,fabs(s.q[k]/t-W[k])); int per=every&&(i%every)==phase%every; for(int k=0;k<K;k++)w[k]=W[k];
