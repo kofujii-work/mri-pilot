@@ -5,6 +5,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import paper
 from . import sources as S
 from .indicators import lognorm_z, macd_gate, mri, phi, vix_events
 
@@ -170,6 +171,20 @@ def main():
     }
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
     (OUT.parent / "prices.json").write_text(json.dumps(raw, separators=(",", ":")))
+    try:                                     # 仮想の比較。ここが失敗しても、本体の判断と知らせには影響させない
+        pp = {}
+        for s in paper.SYMS:
+            f = f"px_{s}.csv"
+            if s not in ETFS and "--offline" not in sys.argv:
+                try:
+                    wr(f, ["date", "close"], S.yahoo(s)[0])
+                except Exception as e:  # noqa: BLE001
+                    print("比較用", s, "取得失敗", e, file=sys.stderr)
+            pp[s] = rd(f)
+        r = paper.write(OUT.parent / "paper.json", pp, {d: v[0] for d, v in vix.items() if v[0]})
+        print("比較", r and {k: (v["start"], v["curve"][-1], v["dd"], v["now"], v["log"]) for k, v in r["sets"].items()})
+    except Exception as e:  # noqa: BLE001
+        print("比較の計算に失敗", repr(e), file=sys.stderr)
     print(json.dumps({k: data[k] for k in ("asOf", "mri", "px", "macd", "cheap", "status")}, ensure_ascii=False, indent=1))
     print("VIX", {k: v for k, v in data["vix"].items() if k != "events"})
 

@@ -10,7 +10,7 @@ static void buy(S*s,int k,double c){ if(c<=1e-9)return; if(c>s->cash)c=s->cash; 
 static void sell(S*s,int k,double v){ if(v<=1e-9||s->q[k]<=0)return; double f=fmin(1,v/s->q[k]);v=f*s->q[k];double c=fee(k,v);s->yg+=v-c-s->bas[k]*f;s->bas[k]*=1-f;s->q[k]-=v;s->cash+=v-c;s->tr++;
   double b=s->yg-s->car[0]-s->car[1]-s->car[2],x=b>0?b*s->tax:0;s->cash-=x-s->wh;s->wh=x; }
 // 現金 amt を不足の大きい順ではなく不足額に比例して配る。mask: 買ってよい資産
-static void fillup(S*s,const double*w,double amt,int mask,double keep){ double t=tot(s),d[K],sm=0; if(amt>s->cash)amt=s->cash; if(amt<=0)return; for(int k=0;k<K;k++){d[k]=(mask>>k&1)?fmax(0,w[k]*t-s->q[k]):0;sm+=d[k];} if(sm<=0)return; double f=fmin(1,amt/sm); if(keep==0&&f<1.02&&f>.98)f=amt/sm; for(int k=0;k<K;k++)if(d[k]>0)buy(s,k,d[k]*f); }
+static void fillup(S*s,const double*w,double amt,int mask,double keep){ double t=tot(s),d[K],sm=0; if(amt>s->cash)amt=s->cash; if(amt<=0)return; for(int k=0;k<K;k++){d[k]=(mask>>k&1)?fmax(0,w[k]*t-s->q[k]):0;sm+=d[k];} if(sm<=0)return; double f0=amt/sm,f=fmin(1,f0); if(keep==0&&f0<1.02&&f0>.98)f=f0; for(int k=0;k<K;k++)if(d[k]>0)buy(s,k,d[k]*f); }
 static double liq(S*s){double g=s->yg-s->car[0]-s->car[1]-s->car[2],v=s->cash;for(int k=0;k<K;k++){double x=s->q[k]-fee(k,s->q[k]);v+=x;g+=x-s->bas[k];}return v-((g>0?g*s->tax:0)-s->wh);}
 // rule 0:定期(every日,phase) 1:幅だけ 2:定期か幅 3:アプリのルール(TQQQ)＋reserveは定期。depmode 0:不足へ 1:固定比率 2:不足へ・MACD停止中はTQQQを買わない
 // ramp: 0なら初日に全部。n>0なら n か月に等分。ramp0: 1ならTQQQは初日に半分(今の状態から)、0なら全部を分割

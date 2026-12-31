@@ -134,3 +134,20 @@ def test_deposit_never_overshoots():
     f = lambda q, c: (rules.deposit({"sym": "T", "qty": q, "cash": c + 600}, 10, 600, False) or {"qty": 0})["qty"] * 10
     assert (f(490, 5000), f(400, 6000), f(600, 4000)) == (350, 600, 0)
     assert rules.deposit({"sym": "T", "qty": 400, "cash": 6600}, 10, 600, True) is None     # MACD停止中は待機金へ
+
+
+def test_paper():
+    """仮想の比較: 値動きがなければ減るのは手数料だけ。大きく上がれば利確し、比率が目標に戻る。"""
+    from engine import paper
+    ds = [int((date(2026, 1, 5) + timedelta(i)).strftime("%Y%m%d")) for i in range(200) if (date(2026, 1, 5) + timedelta(i)).weekday() < 5]
+    flat = {s: {d: 50.0 for d in ds} for s in paper.SYMS}
+    c, now, log = paper.sim(flat, ds, lambda m: False, [], {"GLDM": .5, "AHLT": .5}, 8)
+    assert abs(c[-1][1] - (10000 - 22)) < 1 and not log and abs(now["GLDM"] - .25) < .01
+    up = {**flat, "TQQQ": {d: 50.0 if i < 20 else 110.0 for i, d in enumerate(ds)}}
+    c, now, log = paper.sim(up, ds, lambda m: False, [], {"GLDM": .5, "AHLT": .5}, 8)
+    assert [k for _, k in log] == ["利確"] and abs(now["TQQQ"] - .5) < .01
+    dn = {**flat, "TQQQ": {d: 50.0 if i < 20 else 20.0 for i, d in enumerate(ds)}}
+    c, now, log = paper.sim(dn, ds, lambda m: False, [], {"GLDM": .5, "AHLT": .5}, 8)
+    assert [k for _, k in log] == ["買い戻し"] and ds.index(log[0][0]) == 20 + 1 + 8 and abs(now["TQQQ"] - .5) < .01
+    assert not paper.sim(dn, ds, lambda m: True, [], {"BIL": 1.0}, 0)[2]          # MACDが停止中なら買わない
+    assert [k for _, k in paper.sim(dn, ds, lambda m: True, [(ds[30], None)], {"BIL": 1.0}, 0)[2]] == ["VIXイベント"]
