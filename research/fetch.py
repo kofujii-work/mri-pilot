@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from engine.sources import get
 
-SY = {"NDX": "%5ENDX", "SPX": "%5EGSPC", "N225": "%5EN225", "SOX": "%5ESOX", "IRX": "%5EIRX", "USDJPY": "JPY=X", "TQQQ": "TQQQ", "SOXL": "SOXL", "UPRO": "UPRO", "QLD": "QLD", "QQQ": "QQQ", "GOLD": "GC=F", "GLD": "GLD", "GLDM": "GLDM", "TLT": "TLT", "IEF": "IEF"}
+SY = {"NDX": "%5ENDX", "SPX": "%5EGSPC", "N225": "%5EN225", "SOX": "%5ESOX", "IRX": "%5EIRX", "USDJPY": "JPY=X", "TQQQ": "TQQQ", "SOXL": "SOXL", "UPRO": "UPRO", "QLD": "QLD", "QQQ": "QQQ", "GOLD": "GC=F", "GLD": "GLD", "GLDM": "GLDM", "TLT": "TLT", "IEF": "IEF", "TNX": "%5ETNX", "TYX": "%5ETYX", "TMF": "TMF"}
 (Path(__file__).parent / "data").mkdir(exist_ok=True)
 for name, s in SY.items():
     try:
