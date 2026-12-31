@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from engine.sources import get
 
 SY = {"NDX": "%5ENDX", "SPX": "%5EGSPC", "N225": "%5EN225", "SOX": "%5ESOX", "IRX": "%5EIRX", "USDJPY": "JPY=X", "TQQQ": "TQQQ", "SOXL": "SOXL", "UPRO": "UPRO", "QLD": "QLD", "QQQ": "QQQ", "GOLD": "GC=F", "GLD": "GLD", "GLDM": "GLDM", "TLT": "TLT", "IEF": "IEF", "TNX": "%5ETNX", "TYX": "%5ETYX", "TMF": "TMF",
-      "DBMF": "DBMF", "KMLM": "KMLM", "CTA": "CTA", "WTMF": "WTMF", "RSST": "RSST", "RYMFX": "RYMFX", "AQMIX": "AQMIX", "AHLPX": "AHLPX", "ABYIX": "ABYIX", "PQTIX": "PQTIX", "ASFYX": "ASFYX", "EQCHX": "EQCHX", "CSAIX": "CSAIX", "BTAL": "BTAL", "GDE": "GDE", "NTSX": "NTSX", "UGL": "UGL"}
+      "DBMF": "DBMF", "KMLM": "KMLM", "CTA": "CTA", "WTMF": "WTMF", "RSST": "RSST", "RYMFX": "RYMFX", "AQMIX": "AQMIX", "AHLPX": "AHLPX", "ABYIX": "ABYIX", "PQTIX": "PQTIX", "ASFYX": "ASFYX", "EQCHX": "EQCHX", "CSAIX": "CSAIX", "BTAL": "BTAL", "GDE": "GDE", "NTSX": "NTSX", "UGL": "UGL", "AHLT": "AHLT"}
 (Path(__file__).parent / "data").mkdir(exist_ok=True)
 for name, s in SY.items():
     try:
@@ -27,7 +27,7 @@ for name, s in SY.items():
     except Exception as e:
         print(name, "失敗", repr(e)[:200])
 
-# 学術データ(AQR)と国内投信の基準価額。取れたものだけ保存
+# 学術データ(AQR)。取れたものだけ保存
 import io, re
 import requests
 H = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"}
@@ -44,10 +44,4 @@ for n in ("Time-Series-Momentum-Factors-Monthly", "Value-and-Momentum-Everywhere
             with (D / f"AQR_{n[:12]}_{t}.csv").open("w", newline="") as f: csv.writer(f).writerows(rows)
             print("  ", t, len(rows))
     except Exception as e: print(n, "失敗", repr(e)[:200])
-for isin, code in (("JP90C000QTN0", "89311248"), ("", "")):
-    for u in (f"https://toushin-lib.fwg.ne.jp/FdsWeb/FDST030000/csv-file-download?isinCd={isin}&associFundCd={code}", f"https://apl.wealthadvisor.jp/xml/chart/funddata/{code}.xml", f"https://www.sbiam.co.jp/fund/{code}.html"):
-        if not code: continue
-        try:
-            r = requests.get(u, headers=H, timeout=60); print(u, r.status_code, len(r.content), r.content[:200])
-            if r.ok: (D / ("FUND_" + code + "_" + re.sub(r"\W+", "_", u)[8:28] + ".txt")).write_bytes(r.content[:3000000])
-        except Exception as e: print(u, "失敗", repr(e)[:150])
+# 国内投信の基準価額は、投資信託協会のサイトが自動取得を禁止しているため取らない
